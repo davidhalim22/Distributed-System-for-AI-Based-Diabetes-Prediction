@@ -1,0 +1,34 @@
+x-common: &common
+  build: .
+  image: diabetes-worker:latest
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+  environment:
+    AMQP_URL: amqp://guest:guest@rabbitmq:5672/%2F
+    TASK_QUEUE: diabetes_tasks
+    WORKER_TEST_DELAY_SECONDS: ${WORKER_TEST_DELAY_SECONDS:-0}
+  volumes:
+    - .:/app
+  restart: "no"            # a killed worker must stay dead during the failure test
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management      # dashboard: http://localhost:15672 (guest / guest)
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    <<: *common
+    command: python -m distributed.worker
+
+  runner:                              # one-off commands: coordinator and sequential baseline
+    <<: *common
+    profiles: ["tools"]
+    command: python -c "print('Use: docker compose run --rm runner <command>')"
