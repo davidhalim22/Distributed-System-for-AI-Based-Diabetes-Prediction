@@ -1,0 +1,7 @@
+
+======================================================================
+STAGE: ai
+======================================================================
+
+[1/3] Run 50 iterations (150 tasks)
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m experiments.run_sequential --run-id stability_full --iterations 50 --tag analysis --overwrite

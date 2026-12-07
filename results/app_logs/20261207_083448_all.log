@@ -1,0 +1,173 @@
+
+======================================================================
+STAGE: smoke
+======================================================================
+
+[1/2] Smoke run: 3 iterations (9 tasks)
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m experiments.run_sequential --run-id smoke --iterations 3 --tag analysis --overwrite
+Dataset loaded successfully.
+Dataset shape: (63, 18658)
+Features and target separated successfully.
+Feature shape: (63, 18656)
+Target shape: (63,)
+[1/9] logistic_regression_000[2/9] random_forest_000[3/9] xgboost_000[4/9] logistic_regression_001[5/9] random_forest_001[6/9] xgboost_001[7/9] logistic_regression_002[8/9] random_forest_002[9/9] xgboost_002
+Wall time: 4.2 s | throughput: 2.14 tasks/s
+
+[2/2] Analyse smoke run
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m experiments.analyze_stability --run-id smoke
+Iterations analysed: 3
+
+Performance (mean over iterations):
+              model  balanced_accuracy_mean  recall_mean  pr_auc_mean
+Logistic Regression                   0.674        0.500        0.406
+      Random Forest                   0.523        0.167        0.345
+            XGBoost                   0.523        0.167        0.358
+
+Between-model Jaccard:
+                           comparison  n_pairs  jaccard_mean  jaccard_std
+Logistic Regression vs Random Forest        3         0.460        0.181
+      Logistic Regression vs XGBoost        3         0.370        0.075
+            Random Forest vs XGBoost        3         0.528        0.043
+
+Across-iteration Jaccard:
+          comparison  n_pairs  jaccard_mean  jaccard_std
+Logistic Regression        3         0.063        0.044
+      Random Forest        3         0.073        0.043
+            XGBoost        3         0.122        0.040
+
+Consistent genes (top-20 in >= 50% of iterations, all models): 3
+Saved to C:\Users\david\Documents\Code\Distributed-System-for-AI-Based-Diabetes-Prediction\results\stability\smoke
+
+======================================================================
+STAGE: ai
+======================================================================
+
+[1/3] Run 50 iterations (150 tasks)
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m experiments.run_sequential --run-id stability_full --iterations 50 --tag analysis --overwrite
+Dataset loaded successfully.
+Dataset shape: (63, 18658)
+Features and target separated successfully.
+Feature shape: (63, 18656)
+Target shape: (63,)
+[1/150] logistic_regression_000[2/150] random_forest_000[3/150] xgboost_000[4/150] logistic_regression_001[5/150] random_forest_001[6/150] xgboost_001[7/150] logistic_regression_002[8/150] random_forest_002[9/150] xgboost_002[10/150] logistic_regression_003[11/150] random_forest_003[12/150] xgboost_003[13/150] logistic_regression_004[14/150] random_forest_004[15/150] xgboost_004[16/150] logistic_regression_005[17/150] random_forest_005[18/150] xgboost_005[19/150] logistic_regression_006[20/150] random_forest_006[21/150] xgboost_006[22/150] logistic_regression_007[23/150] random_forest_007[24/150] xgboost_007[25/150] logistic_regression_008[26/150] random_forest_008[27/150] xgboost_008[28/150] logistic_regression_009[29/150] random_forest_009[30/150] xgboost_009[31/150] logistic_regression_010[32/150] random_forest_010[33/150] xgboost_010[34/150] logistic_regression_011[35/150] random_forest_011[36/150] xgboost_011[37/150] logistic_regression_012[38/150] random_forest_012[39/150] xgboost_012[40/150] logistic_regression_013[41/150] random_forest_013[42/150] xgboost_013[43/150] logistic_regression_014[44/150] random_forest_014[45/150] xgboost_014[46/150] logistic_regression_015[47/150] random_forest_015[48/150] xgboost_015[49/150] logistic_regression_016[50/150] random_forest_016[51/150] xgboost_016[52/150] logistic_regression_017[53/150] random_forest_017[54/150] xgboost_017[55/150] logistic_regression_018[56/150] random_forest_018[57/150] xgboost_018[58/150] logistic_regression_019[59/150] random_forest_019[60/150] xgboost_019[61/150] logistic_regression_020[62/150] random_forest_020[63/150] xgboost_020[64/150] logistic_regression_021[65/150] random_forest_021[66/150] xgboost_021[67/150] logistic_regression_022[68/150] random_forest_022[69/150] xgboost_022[70/150] logistic_regression_023[71/150] random_forest_023[72/150] xgboost_023[73/150] logistic_regression_024[74/150] random_forest_024[75/150] xgboost_024[76/150] logistic_regression_025[77/150] random_forest_025[78/150] xgboost_025[79/150] logistic_regression_026[80/150] random_forest_026[81/150] xgboost_026[82/150] logistic_regression_027[83/150] random_forest_027[84/150] xgboost_027[85/150] logistic_regression_028[86/150] random_forest_028[87/150] xgboost_028[88/150] logistic_regression_029[89/150] random_forest_029[90/150] xgboost_029[91/150] logistic_regression_030[92/150] random_forest_030[93/150] xgboost_030[94/150] logistic_regression_031[95/150] random_forest_031[96/150] xgboost_031[97/150] logistic_regression_032[98/150] random_forest_032[99/150] xgboost_032[100/150] logistic_regression_033[101/150] random_forest_033[102/150] xgboost_033[103/150] logistic_regression_034[104/150] random_forest_034[105/150] xgboost_034[106/150] logistic_regression_035[107/150] random_forest_035[108/150] xgboost_035[109/150] logistic_regression_036[110/150] random_forest_036[111/150] xgboost_036[112/150] logistic_regression_037[113/150] random_forest_037[114/150] xgboost_037[115/150] logistic_regression_038[116/150] random_forest_038[117/150] xgboost_038[118/150] logistic_regression_039[119/150] random_forest_039[120/150] xgboost_039[121/150] logistic_regression_040[122/150] random_forest_040[123/150] xgboost_040[124/150] logistic_regression_041[125/150] random_forest_041[126/150] xgboost_041[127/150] logistic_regression_042[128/150] random_forest_042[129/150] xgboost_042[130/150] logistic_regression_043[131/150] random_forest_043[132/150] xgboost_043[133/150] logistic_regression_044[134/150] random_forest_044[135/150] xgboost_044[136/150] logistic_regression_045[137/150] random_forest_045[138/150] xgboost_045[139/150] logistic_regression_046[140/150] random_forest_046[141/150] xgboost_046[142/150] logistic_regression_047[143/150] random_forest_047[144/150] xgboost_047[145/150] logistic_regression_048[146/150] random_forest_048[147/150] xgboost_048[148/150] logistic_regression_049[149/150] random_forest_049[150/150] xgboost_049
+Wall time: 70.7 s | throughput: 2.12 tasks/s
+
+[2/3] Stability analysis (Jaccard, selection frequency)
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m experiments.analyze_stability --run-id stability_full
+Iterations analysed: 50
+
+Performance (mean over iterations):
+              model  balanced_accuracy_mean  recall_mean  pr_auc_mean
+Logistic Regression                   0.644         0.41        0.520
+      Random Forest                   0.547         0.19        0.424
+            XGBoost                   0.525         0.14        0.397
+
+Between-model Jaccard:
+                           comparison  n_pairs  jaccard_mean  jaccard_std
+Logistic Regression vs Random Forest       50         0.400        0.097
+      Logistic Regression vs XGBoost       50         0.437        0.090
+            Random Forest vs XGBoost       50         0.530        0.094
+
+Across-iteration Jaccard:
+          comparison  n_pairs  jaccard_mean  jaccard_std
+Logistic Regression     1225         0.124        0.078
+      Random Forest     1225         0.127        0.097
+            XGBoost     1225         0.128        0.084
+
+Consistent genes (top-20 in >= 50% of iterations, all models): 1
+Saved to C:\Users\david\Documents\Code\Distributed-System-for-AI-Based-Diabetes-Prediction\results\stability\stability_full
+
+[3/3] Statistical tests
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m experiments.statistical_tests --run-id stability_full
+           metric               model  n_iterations  mean  ci_low  ci_high
+balanced_accuracy Logistic Regression            50 0.644   0.604    0.686
+balanced_accuracy       Random Forest            50 0.547   0.511    0.583
+balanced_accuracy             XGBoost            50 0.525   0.494    0.559
+           recall Logistic Regression            50 0.410   0.320    0.500
+           recall       Random Forest            50 0.190   0.130    0.260
+           recall             XGBoost            50 0.140   0.080    0.200
+               f1 Logistic Regression            50 0.359   0.286    0.432
+               f1       Random Forest            50 0.198   0.127    0.272
+               f1             XGBoost            50 0.147   0.083    0.216
+          roc_auc Logistic Regression            50 0.770   0.720    0.815
+          roc_auc       Random Forest            50 0.678   0.625    0.729
+          roc_auc             XGBoost            50 0.632   0.589    0.675
+           pr_auc Logistic Regression            50 0.520   0.458    0.585
+           pr_auc       Random Forest            50 0.424   0.372    0.480
+           pr_auc             XGBoost            50 0.397   0.348    0.448
+
+           metric                           comparison  friedman_p  mean_difference  wilcoxon_p  wilcoxon_p_holm
+balanced_accuracy Logistic Regression vs Random Forest      0.0423           0.0973      0.0011           0.0022
+balanced_accuracy       Logistic Regression vs XGBoost      0.0423           0.1186      0.0002           0.0007
+balanced_accuracy             Random Forest vs XGBoost      0.0423           0.0214      0.3579           0.3579
+           recall Logistic Regression vs Random Forest      0.0000           0.2200      0.0001           0.0001
+           recall       Logistic Regression vs XGBoost      0.0000           0.2700      0.0000           0.0001
+           recall             Random Forest vs XGBoost      0.0000           0.0500      0.0588           0.0588
+               f1 Logistic Regression vs Random Forest      0.0008           0.1610      0.0005           0.0011
+               f1       Logistic Regression vs XGBoost      0.0008           0.2117      0.0001           0.0002
+               f1             Random Forest vs XGBoost      0.0008           0.0507      0.0439           0.0439
+          roc_auc Logistic Regression vs Random Forest      0.0000           0.0918      0.0000           0.0000
+          roc_auc       Logistic Regression vs XGBoost      0.0000           0.1382      0.0000           0.0000
+          roc_auc             Random Forest vs XGBoost      0.0000           0.0464      0.0035           0.0035
+           pr_auc Logistic Regression vs Random Forest      0.0000           0.0960      0.0002           0.0003
+           pr_auc       Logistic Regression vs XGBoost      0.0000           0.1234      0.0000           0.0000
+           pr_auc             Random Forest vs XGBoost      0.0000           0.0274      0.1123           0.1123
+
+Saved to C:\Users\david\Documents\Code\Distributed-System-for-AI-Based-Diabetes-Prediction\results\stability\stability_full
+
+======================================================================
+STAGE: biology
+======================================================================
+
+[1/4] Differential expression
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m biology.differential_expression
+Dataset loaded successfully.
+Dataset shape: (63, 18658)
+Features and target separated successfully.
+Feature shape: (63, 18656)
+Target shape: (63,)
+Genes tested: 18656 | significant at FDR < 0.05: 2
+             feature  log2_fold_change  p_value  adj_p_value
+              ACVR1B           -0.2107   0.0000       0.0213
+              NCKAP5           -0.2324   0.0000       0.0284
+                GATS           -0.1807   0.0000       0.0774
+                CHL1           -0.9785   0.0000       0.0813
+                PLAU            0.6172   0.0000       0.0916
+                TMPO            0.2333   0.0000       0.0916
+             IL12RB1            0.1404   0.0000       0.0922
+INO80B-WBP1///INO80B            0.1389   0.0000       0.0922
+             RASGRP1           -0.8361   0.0000       0.0922
+               KIF4A           -0.4887   0.0001       0.1194
+
+[2/4] Pathway enrichment (expression genes, needs internet)
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m biology.pathway_enrichment --source expression
+Selection: EXPLORATORY: top 100 genes by p-value, not significant after FDR correction | query genes: 100 | enriched terms: 1
+
+[3/4] Pathway enrichment (SHAP-consistent genes, needs internet)
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m biology.pathway_enrichment --source shap --run-id stability_full
+Not enough genes with an unambiguous symbol for enrichment.
+    Step failed (exit code 1) but it is optional; continuing.
+
+[4/4] Gene evidence table
+    $ C:\Users\david\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m biology.gene_evidence_table --run-id stability_full
+Saved 30 genes to C:\Users\david\Documents\Code\Distributed-System-for-AI-Based-Diabetes-Prediction\results\biology\gene_evidence_table.csv
+Fill the empty columns manually from published papers (cite the DOI).
+
+======================================================================
+STAGE: distributed
+======================================================================
+Cannot start stage 'distributed': Docker is not installed or not on PATH.
+
+======================================================================
+SUMMARY
+======================================================================
+  OK       Smoke run: 3 iterations (9 tasks)  (7 s)
+  OK       Analyse smoke run  (1 s)
+  OK       Run 50 iterations (150 tasks)  (74 s)
+  OK       Stability analysis (Jaccard, selection frequency)  (1 s)
+  OK       Statistical tests  (1 s)
+  OK       Differential expression  (2 s)
+  OK       Pathway enrichment (expression genes, needs internet)  (5 s)
+  SKIPPED  Pathway enrichment (SHAP-consistent genes, needs internet)  (1 s)
+  OK       Gene evidence table  (1 s)
+  FAILED   distributed: pre-check

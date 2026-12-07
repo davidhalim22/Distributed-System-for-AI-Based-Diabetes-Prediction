@@ -1,0 +1,18 @@
+{
+  "run_id": "smoke",
+  "mode": "sequential",
+  "tag": "analysis",
+  "workers": 1,
+  "planned_tasks": 9,
+  "completed_tasks": 9,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 4.213830947875977,
+  "throughput_tasks_per_second": 2.1358236985127608,
+  "mean_task_seconds": 0.46671824985080296,
+  "mean_queue_wait_seconds": 1.8388797971937392,
+  "max_queue_wait_seconds": 3.691741466522217,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "sequential": 9
+  }
+}

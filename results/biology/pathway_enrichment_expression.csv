@@ -1,0 +1,2 @@
+source,native,name,p_value,significant,description,term_size,query_size,intersection_size,effective_domain_size,precision,recall,query,parents
+KEGG,KEGG:04517,IgSF CAM signaling,0.04868097623379928,True,IgSF CAM signaling,274,91,7,17266,0.07692307692307693,0.025547445255474453,query_1,['KEGG:00000']

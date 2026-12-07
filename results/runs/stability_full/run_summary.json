@@ -1,0 +1,18 @@
+{
+  "run_id": "stability_full",
+  "mode": "sequential",
+  "tag": "analysis",
+  "workers": 1,
+  "planned_tasks": 150,
+  "completed_tasks": 150,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 70.74542617797852,
+  "throughput_tasks_per_second": 2.1202784137964765,
+  "mean_task_seconds": 0.4693114709854126,
+  "mean_queue_wait_seconds": 35.26871776739756,
+  "max_queue_wait_seconds": 70.25453686714172,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "sequential": 150
+  }
+}
