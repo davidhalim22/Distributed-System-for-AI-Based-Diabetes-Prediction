@@ -18,16 +18,17 @@ def _positive_class_values(raw):
     return raw[:, :, 1] if raw.ndim == 3 else raw
 
 
-def compute_shap_importance(pipeline, X_background, X_explain):
-    """Mean absolute SHAP value of every gene the pipeline selected.
+def shap_values_frame(pipeline, X_background, X_explain):
+    """SHAP values of the positive class for every gene the pipeline selected.
 
     Args:
         pipeline: fitted pipeline (imputer -> selector -> [scaler] -> classifier).
         X_background: training features, used by the linear explainer.
-        X_explain: held-out features to explain.
+        X_explain: features to explain (one or more samples).
 
     Returns:
-        pandas Series (gene -> importance), sorted from most to least important.
+        DataFrame with one row per explained sample and one column per selected gene.
+        A positive value pushes the prediction towards the diabetic class.
     """
     preprocessing = pipeline[:-1]
     classifier = pipeline.named_steps["classifier"]
@@ -43,5 +44,10 @@ def compute_shap_importance(pipeline, X_background, X_explain):
         explainer = shap.TreeExplainer(classifier)
 
     values = _positive_class_values(explainer.shap_values(explained))
-    importance = np.abs(values).mean(axis=0)
-    return pd.Series(importance, index=gene_names).sort_values(ascending=False)
+    return pd.DataFrame(values, index=X_explain.index, columns=gene_names)
+
+
+def compute_shap_importance(pipeline, X_background, X_explain):
+    """Mean absolute SHAP value per gene, sorted from most to least important."""
+    values = shap_values_frame(pipeline, X_background, X_explain)
+    return values.abs().mean().sort_values(ascending=False)

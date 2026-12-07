@@ -33,3 +33,7 @@ results/figures/*.png
 
 # Generated evaluation results
 results/metrics/*.csv
+
+
+
+results/app_logs/
