@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from app import services, ui
+from src.config import DATASET_PATH
 
 ui.page_setup(
     "Explainable and Distributed Machine Learning for Type 2 Diabetes",
@@ -19,14 +20,14 @@ ui.page_setup(
 )
 
 st.write(
-    "Logistic Regression, Random Forest and XGBoost are trained on human pancreatic-islet gene-expression data "
-    "(GEO GSE38642), explained with SHAP, checked for consistency with Jaccard similarity, compared with "
+    "Logistic Regression, Random Forest and XGBoost are trained on gene-expression data "
+    f"(`{DATASET_PATH.name}`), explained with SHAP, checked for consistency with Jaccard similarity, compared with "
     "differential-expression and pathway analysis, and executed on a RabbitMQ worker system."
 )
 
 summary = services.dataset_summary()
 if summary is None:
-    st.error("Dataset file not found. Place GSE38642_final.csv in data/processed/.")
+    st.error(services.DATASET_MISSING_MESSAGE)
 else:
     samples, diabetic, non_diabetic, features = st.columns(4)
     samples.metric("Samples", summary["samples"])

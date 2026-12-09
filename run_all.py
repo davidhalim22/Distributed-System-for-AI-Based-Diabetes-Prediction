@@ -15,10 +15,8 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-DATASET = ROOT / "data" / "processed" / "GSE38642_final.csv"
+from src.config import DATASET_PATH, DEFAULT_RUN_ID, PROJECT_ROOT as ROOT
 
 
 @dataclass
@@ -42,8 +40,8 @@ def run_exists(run_id):
 
 # ------------------------------------------------------------------ checks
 def check_dataset(args):
-    if not DATASET.exists():
-        return f"Dataset not found: {DATASET}"
+    if not DATASET_PATH.exists():
+        return f"Dataset not found: {DATASET_PATH}"
 
 
 def check_run_exists(args):
@@ -169,7 +167,7 @@ def run_stage(name, args, outcomes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("stage", choices=[*STAGES, "all"])
-    parser.add_argument("--run-id", default="stability_full", help="name of the main 50-iteration run")
+    parser.add_argument("--run-id", default=DEFAULT_RUN_ID, help="name of the main 50-iteration run")
     parser.add_argument("--iterations", type=int, default=50, help="iterations of the main run")
     parser.add_argument("--overwrite", action="store_true", help="rerun the main run even if it exists")
     parser.add_argument("--quick", action="store_true", help="shorter benchmark: 1 repeat, 3 and 10 iterations")

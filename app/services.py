@@ -20,7 +20,7 @@ import pandas as pd
 
 from biology.gene_evidence_table import MANUAL_COLUMNS
 from src.config import (
-    BIOLOGY_DIR, DATASET_PATH, DISTRIBUTED_DIR, ID_COLUMN, PROJECT_ROOT,
+    BIOLOGY_DIR, CSV_INDEX_COLUMN, DATASET_PATH, DISTRIBUTED_DIR, ID_COLUMN, PROJECT_ROOT,
     RESULTS_DIR, RUNS_DIR, STABILITY_DIR, TARGET_COLUMN,
 )
 from src.run_store import load_run_summary, load_task_results
@@ -28,6 +28,7 @@ from src.run_store import load_run_summary, load_task_results
 LOG_DIR = RESULTS_DIR / "app_logs"
 EVIDENCE_PATH = BIOLOGY_DIR / "gene_evidence_table.csv"
 EVIDENCE_LEVELS = ["", "direct", "indirect", "none found"]
+DATASET_MISSING_MESSAGE = f"Dataset file not found at {DATASET_PATH.relative_to(PROJECT_ROOT).as_posix()}."
 
 STAGE_DESCRIPTIONS = {
     "smoke": "3 iterations of the AI pipeline - quick check that everything works (about a minute).",
@@ -38,7 +39,7 @@ STAGE_DESCRIPTIONS = {
 }
 
 LIMITATIONS = [
-    "Very small dataset: 63 samples, only 9 diabetic, about 2 diabetic samples per test split.",
+    "The small number of diabetic samples per test split makes single-split scores noisy.",
     "Thousands of genes for few samples: high risk of overfitting (feature selection is done inside each pipeline).",
     "The random splits overlap, so p-values and spreads across iterations are descriptive, not proof.",
     "SHAP genes and differential expression use the same samples: complementary evidence, not independent validation.",
@@ -65,7 +66,7 @@ def _dataset_summary(path, modified):
         "samples": int(len(labels)),
         "diabetic": int(labels.sum()),
         "non_diabetic": int((labels == 0).sum()),
-        "features": len([c for c in columns if c not in (ID_COLUMN, TARGET_COLUMN)]),
+        "features": len([c for c in columns if c not in (ID_COLUMN, TARGET_COLUMN, CSV_INDEX_COLUMN)]),
     }
 
 

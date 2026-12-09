@@ -1,7 +1,7 @@
 """Explainable prediction demo on held-out samples of the project dataset (no Streamlit code).
 
 It never accepts free-form input: it scores samples that the model has NOT seen
-during training, taken from the public GSE38642 data.
+during training, taken from the configured dataset.
 """
 
 from dataclasses import dataclass

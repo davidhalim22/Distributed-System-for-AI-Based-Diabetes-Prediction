@@ -30,7 +30,7 @@ with expression_tab:
         tested.metric("Genes tested", len(table))
         passing.metric("Significant", int(significant.sum()))
         if not significant.any():
-            st.caption("With only 9 diabetic samples few genes may pass. Do not change the threshold to force results.")
+            st.caption("No genes pass the selected thresholds.")
 
         st.scatter_chart(table, x="log2_fold_change", y="neg_log10_p", color="result")
 

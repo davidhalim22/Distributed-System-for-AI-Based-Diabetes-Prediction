@@ -6,6 +6,7 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 
 from src.config import (
+    CSV_INDEX_COLUMN,
     DATASET_PATH,
     TARGET_COLUMN,
     ID_COLUMN,
@@ -17,7 +18,7 @@ from src.config import (
 
 def load_dataset(file_path=DATASET_PATH):
     """
-    Load the processed GSE38642 dataset.
+    Load the processed dataset, dropping the exported row index if present.
 
     Parameters:
         file_path: Location of the dataset CSV file.
@@ -33,7 +34,7 @@ def load_dataset(file_path=DATASET_PATH):
             f"Dataset not found: {file_path}"
         )
 
-    df = pd.read_csv(file_path)
+    df = pd.read_csv(file_path).drop(columns=CSV_INDEX_COLUMN, errors="ignore")
 
     if TARGET_COLUMN not in df.columns:
         raise KeyError(

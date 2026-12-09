@@ -1,4 +1,4 @@
 comparison,n_pairs,jaccard_mean,jaccard_std
-Logistic Regression vs Random Forest,3,0.4597701149425288,0.18064636374139897
-Logistic Regression vs XGBoost,3,0.36987764182424915,0.07528322775122578
-Random Forest vs XGBoost,3,0.5283868037491226,0.042767404154448845
+Logistic Regression vs Random Forest,3,0.4664177882568687,0.08063784315662141
+Logistic Regression vs XGBoost,3,0.4828381495048162,0.054957615250384194
+Random Forest vs XGBoost,3,0.6532474503488995,0.14875369254483112

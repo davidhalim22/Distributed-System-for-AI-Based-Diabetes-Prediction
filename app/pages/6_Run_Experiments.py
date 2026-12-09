@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st
 
 from app import services, ui
+from src.config import DEFAULT_RUN_ID
 
 ui.page_setup("Run Experiments", "All courses")
 
@@ -19,7 +20,7 @@ stage = st.selectbox("Stage", list(services.STAGE_DESCRIPTIONS))
 st.caption(services.STAGE_DESCRIPTIONS[stage])
 
 left, right = st.columns(2)
-run_id = left.text_input("Main run id", value="stability_full")
+run_id = left.text_input("Main run id", value=DEFAULT_RUN_ID)
 iterations = int(right.number_input("Iterations of the main run", min_value=1, max_value=200, value=50, step=1))
 overwrite = st.checkbox("Run the main run again even if it exists", value=False)
 quick = st.checkbox("Shorter distributed benchmark (1 repeat, 3 and 10 iterations)", value=False)
@@ -37,7 +38,7 @@ if stop.button("Stop", disabled=not running):
     services.stop_job(job["process"])
     st.rerun()
 if not dataset_ready:
-    st.error("Dataset file not found. Place GSE38642_final.csv in data/processed/.")
+    st.error(services.DATASET_MISSING_MESSAGE)
 
 
 @st.fragment(run_every=2 if running else None)

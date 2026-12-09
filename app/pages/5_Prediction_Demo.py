@@ -15,11 +15,10 @@ from src.config import MODEL_NAMES
 
 ui.page_setup("AI: Explainable Prediction Demo", "Artificial Intelligence")
 st.warning(
-    "Illustration only. The model is trained on about 50 samples (about 7 diabetic donors) and scores samples from "
-    "the same public dataset that it did NOT see during training. It is not a diagnostic tool, and no free-form "
-    "input is accepted on purpose."
+    "Research demo. The model scores held-out samples from the configured dataset. "
+    "It is not a diagnostic tool."
 )
-ui.require(services.dataset_summary(), "Dataset file not found. Place GSE38642_final.csv in data/processed/.")
+ui.require(services.dataset_summary(), services.DATASET_MISSING_MESSAGE)
 
 
 @st.cache_resource(show_spinner="Training the model on this split...")
@@ -40,7 +39,7 @@ positive_count.metric("Diabetic among held-out", int(model.y_test.sum()))
 table_left, table_right = st.columns(2)
 table_left.dataframe(model.confusion)
 table_right.dataframe(pd.DataFrame(model.metrics.items(), columns=["Metric", "Score"]).round(3), hide_index=True)
-st.caption("With about 2 diabetic held-out samples these scores change a lot from split to split.")
+st.caption("Scores can vary across splits because each split holds out only a few diabetic samples.")
 
 st.subheader("Explain one held-out sample")
 positions = list(range(len(model.X_test)))
