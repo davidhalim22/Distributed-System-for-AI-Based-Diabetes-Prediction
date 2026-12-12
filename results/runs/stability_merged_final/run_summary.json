@@ -1,0 +1,18 @@
+{
+  "run_id": "stability_merged_final",
+  "mode": "sequential",
+  "tag": "analysis",
+  "workers": 1,
+  "planned_tasks": 150,
+  "completed_tasks": 150,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 117.53088331222534,
+  "throughput_tasks_per_second": 1.27626029663641,
+  "mean_task_seconds": 0.7801920588811239,
+  "mean_queue_wait_seconds": 58.91168807506561,
+  "max_queue_wait_seconds": 116.80470085144043,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "sequential": 150
+  }
+}

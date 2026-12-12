@@ -58,8 +58,11 @@ with evidence_tab:
     if evidence is None:
         st.info("No evidence table yet. Run `python run_all.py biology` after the `ai` stage.")
     else:
-        st.write("Fill the empty columns from published papers and cite the DOI. "
-                 "Nothing in this table is generated automatically.")
+        st.write("The table combines SHAP frequency and differential expression with a literature review. "
+                 "The DOI may document gene function alone when no diabetes evidence was found.")
+        st.caption("Direct evidence concerns human pancreatic tissue or islets in type 2 diabetes. "
+                   "Indirect evidence includes other tissues, related RNA forms and experimental models. "
+                   "Saving updates the literature notes for these genes across runs.")
         edited = st.data_editor(
             evidence,
             hide_index=True,

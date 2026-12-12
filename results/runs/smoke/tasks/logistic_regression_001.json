@@ -65,9 +65,9 @@
     "SLC4A8": 0.0003422541764522874
   },
   "worker_id": "sequential",
-  "submitted_at": 1796801293.3958197,
-  "started_at": 1796801295.9967053,
-  "finished_at": 1796801296.694686,
-  "queue_wait_seconds": 2.6008856296539307,
+  "submitted_at": 1797074710.57978,
+  "started_at": 1797074713.8917532,
+  "finished_at": 1797074714.5667126,
+  "queue_wait_seconds": 3.3119730949401855,
   "redelivered": false
 }

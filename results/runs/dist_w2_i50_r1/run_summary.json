@@ -1,0 +1,21 @@
+{
+  "run_id": "dist_w2_i50_r1",
+  "mode": "distributed",
+  "tag": "benchmark",
+  "workers": 2,
+  "planned_tasks": 150,
+  "completed_tasks": 150,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 42.876999378204346,
+  "throughput_tasks_per_second": 3.498379135090537,
+  "mean_task_seconds": 0.5455822865168254,
+  "mean_queue_wait_seconds": 20.753142879803974,
+  "max_queue_wait_seconds": 41.882240772247314,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "2710f943a1ef": 75,
+    "954a2933de60": 75
+  },
+  "mean_total_cpu_percent": 180.3968181818182,
+  "peak_total_memory_mib": 565.9200000000001
+}

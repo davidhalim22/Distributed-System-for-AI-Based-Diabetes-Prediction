@@ -91,3 +91,12 @@ def consistent_genes(frequencies, threshold):
     wide["consistent"] = wide["min_frequency"] >= threshold
     wide = wide.sort_values(["consistent", "min_frequency", "mean_frequency"], ascending=False)
     return wide.rename_axis("gene").reset_index()
+
+
+def consistency_summary(genes, thresholds=(0.3, 0.5, 0.7)):
+    """Apply inclusive cutoffs to the lowest selection frequency across models."""
+    rows = []
+    for threshold in thresholds:
+        selected = genes.loc[genes["min_frequency"] >= threshold, "gene"]
+        rows.append({"threshold": threshold, "n_genes": len(selected), "genes": ", ".join(selected)})
+    return pd.DataFrame(rows)

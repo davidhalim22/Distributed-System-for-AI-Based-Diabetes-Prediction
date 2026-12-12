@@ -1,0 +1,20 @@
+{
+  "run_id": "seq_i50_r2",
+  "mode": "sequential",
+  "tag": "benchmark",
+  "workers": 1,
+  "planned_tasks": 150,
+  "completed_tasks": 150,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 76.93261289596558,
+  "throughput_tasks_per_second": 1.9497582930511146,
+  "mean_task_seconds": 0.4877006721496582,
+  "mean_queue_wait_seconds": 37.52242154121399,
+  "max_queue_wait_seconds": 76.50645971298218,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "sequential": 150
+  },
+  "mean_total_cpu_percent": 89.49829268292683,
+  "peak_total_memory_mib": 766.7
+}

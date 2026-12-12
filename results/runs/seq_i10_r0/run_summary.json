@@ -1,0 +1,20 @@
+{
+  "run_id": "seq_i10_r0",
+  "mode": "sequential",
+  "tag": "benchmark",
+  "workers": 1,
+  "planned_tasks": 30,
+  "completed_tasks": 30,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 14.602254629135132,
+  "throughput_tasks_per_second": 2.0544772545016805,
+  "mean_task_seconds": 0.4606873194376628,
+  "mean_queue_wait_seconds": 7.115272037188212,
+  "max_queue_wait_seconds": 14.238699197769165,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "sequential": 30
+  },
+  "mean_total_cpu_percent": 83.337,
+  "peak_total_memory_mib": 756.1
+}

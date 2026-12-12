@@ -10,7 +10,7 @@
     "recall": 1.0,
     "f1": 0.8888888888888888,
     "roc_auc": 0.9791666666666666,
-    "pr_auc": 0.95
+    "pr_auc": 0.9500000029802322
   },
   "shap_importance": {
     "TMED9": 0.5641219615936279,
@@ -65,9 +65,9 @@
     "SOX6": 0.0
   },
   "worker_id": "sequential",
-  "submitted_at": 1796801293.3958197,
-  "started_at": 1796801295.195523,
-  "finished_at": 1796801295.9910228,
-  "queue_wait_seconds": 1.7997033596038818,
+  "submitted_at": 1797074710.57978,
+  "started_at": 1797074713.0454893,
+  "finished_at": 1797074713.8877528,
+  "queue_wait_seconds": 2.4657092094421387,
   "redelivered": false
 }

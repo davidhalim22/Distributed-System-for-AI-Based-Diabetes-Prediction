@@ -13,6 +13,7 @@ from src.run_store import load_task_results
 from src.stability import (
     across_iteration_jaccard,
     between_model_jaccard,
+    consistency_summary,
     consistent_genes,
     performance_summary,
     selection_frequency,
@@ -74,6 +75,7 @@ def main():
     between.to_csv(output / "jaccard_between_models.csv", index=False)
     across.to_csv(output / "jaccard_across_iterations.csv", index=False)
     consistent.to_csv(output / "consistent_genes.csv", index=False)
+    consistency_summary(consistent).to_csv(output / "consistency_thresholds.csv", index=False)
     plot_jaccard(between, across, output / "jaccard_similarity.png")
     plot_selection_frequency(frequencies, output / "selection_frequency.png")
 

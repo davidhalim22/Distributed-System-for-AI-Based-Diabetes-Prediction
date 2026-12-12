@@ -1,0 +1,19 @@
+{
+  "run_id": "smoke_dist",
+  "mode": "distributed",
+  "tag": "analysis",
+  "workers": 2,
+  "planned_tasks": 6,
+  "completed_tasks": 6,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 1.7152221202850342,
+  "throughput_tasks_per_second": 3.498089214825964,
+  "mean_task_seconds": 0.5491701364517212,
+  "mean_queue_wait_seconds": 0.5825369755427042,
+  "max_queue_wait_seconds": 1.184377670288086,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "954a2933de60": 3,
+    "ae237e8c281e": 3
+  }
+}

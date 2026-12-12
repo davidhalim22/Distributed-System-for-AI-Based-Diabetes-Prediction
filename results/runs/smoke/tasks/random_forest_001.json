@@ -65,9 +65,9 @@
     "LRRC59": 0.0007819575924946082
   },
   "worker_id": "sequential",
-  "submitted_at": 1796801293.3958197,
-  "started_at": 1796801296.6961877,
-  "finished_at": 1796801297.6127703,
-  "queue_wait_seconds": 3.300368070602417,
+  "submitted_at": 1797074710.57978,
+  "started_at": 1797074714.5697124,
+  "finished_at": 1797074715.4671803,
+  "queue_wait_seconds": 3.9899322986602783,
   "redelivered": false
 }

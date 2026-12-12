@@ -65,9 +65,9 @@
     "FGF2": 0.00040736540929239417
   },
   "worker_id": "sequential",
-  "submitted_at": 1796801293.3958197,
-  "started_at": 1796801298.43461,
-  "finished_at": 1796801299.19439,
-  "queue_wait_seconds": 5.038790225982666,
+  "submitted_at": 1797074710.57978,
+  "started_at": 1797074716.2342463,
+  "finished_at": 1797074716.926307,
+  "queue_wait_seconds": 5.654466152191162,
   "redelivered": false
 }

@@ -6,11 +6,11 @@
   "planned_tasks": 9,
   "completed_tasks": 9,
   "completion_rate": 1.0,
-  "wall_time_seconds": 7.432293176651001,
-  "throughput_tasks_per_second": 1.2109317792083398,
-  "mean_task_seconds": 0.8234642346700033,
-  "mean_queue_wait_seconds": 3.3629073831770153,
-  "max_queue_wait_seconds": 6.645745038986206,
+  "wall_time_seconds": 8.025107860565186,
+  "throughput_tasks_per_second": 1.121480253770216,
+  "mean_task_seconds": 0.889045344458686,
+  "mean_queue_wait_seconds": 3.924202627605862,
+  "max_queue_wait_seconds": 7.226381778717041,
   "redelivered_tasks": 0,
   "tasks_per_worker": {
     "sequential": 9

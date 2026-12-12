@@ -18,12 +18,13 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from biology.gene_evidence_table import MANUAL_COLUMNS
+from biology.gene_evidence_table import MANUAL_COLUMNS, save_literature
 from src.config import (
     BIOLOGY_DIR, CSV_INDEX_COLUMN, DATASET_PATH, DISTRIBUTED_DIR, ID_COLUMN, PROJECT_ROOT,
     RESULTS_DIR, RUNS_DIR, STABILITY_DIR, TARGET_COLUMN,
 )
 from src.run_store import load_run_summary, load_task_results
+from src.stability import consistency_summary
 
 LOG_DIR = RESULTS_DIR / "app_logs"
 EVIDENCE_PATH = BIOLOGY_DIR / "gene_evidence_table.csv"
@@ -169,6 +170,7 @@ def load_evidence():
 
 
 def save_evidence(table):
+    save_literature(table)
     table.to_csv(EVIDENCE_PATH, index=False)
 
 
@@ -222,7 +224,7 @@ def project_status():
         {"course": "CB", "item": "Pathway enrichment", "done": bool(pathways),
          "detail": ", ".join(pathways) if pathways else "needs internet"},
         {"course": "CB", "item": "Gene evidence table", "done": EVIDENCE_PATH.exists(),
-         "detail": "fill the literature columns by hand"},
+         "detail": "Review the cited papers and evidence levels on the Biology page."},
         {"course": "DS", "item": "Scaling benchmark", "done": load_scaling() is not None,
          "detail": "python run_all.py distributed"},
         {"course": "DS", "item": "Worker-failure test", "done": bool(load_failure_reports()),
@@ -264,7 +266,11 @@ def _rq3(analysis):
                 lines.append(f"{label} - {row.comparison}: Jaccard {row.jaccard_mean:.3f} +/- {row.jaccard_std:.3f}")
     consistent = analysis.get("consistent")
     if consistent is not None:
-        lines.append(f"Genes flagged as consistent across all models: {int(consistent['consistent'].sum())}")
+        for row in consistency_summary(consistent).itertuples():
+            names = f" ({row.genes})" if row.n_genes else ""
+            noun = "gene" if row.n_genes == 1 else "genes"
+            lines.append(f"{row.n_genes} {noun} appeared in every model's top list "
+                         f"on at least {row.threshold:.0%} of its splits{names}.")
     return {"rq": "RQ3", "question": "How consistent are the important genes?", "lines": lines}
 
 
@@ -276,11 +282,17 @@ def _rq4():
         lines.append(f"{significant} of {len(expression)} genes pass FDR < 0.05 in differential expression.")
     for source, found in load_pathways().items():
         count = 0 if found["table"] is None else len(found["table"])
-        lines.append(f"Pathway enrichment ({source} genes): {count} enriched terms.")
+        dataset = next((line for line in found["notes"].splitlines() if line.startswith("Dataset: ")), "")
+        context = f" for {dataset.removeprefix('Dataset: ')}" if dataset else ""
+        term = "term" if count == 1 else "terms"
+        lines.append(f"The {source} pathway analysis{context} returned {count} enriched {term}.")
     evidence = load_evidence()
     if evidence is not None and "supporting_reference_doi" in evidence:
-        filled = int((evidence["supporting_reference_doi"].str.strip() != "").sum())
-        lines.append(f"{filled} of {len(evidence)} listed genes have a literature reference entered so far.")
+        reviewed = evidence[MANUAL_COLUMNS].apply(lambda col: col.str.strip().ne("")).all(axis=1)
+        lines.append(f"The literature review covers {reviewed.sum()} of {len(evidence)} listed genes.")
+        for row in evidence.loc[reviewed & evidence["consistent"]].itertuples():
+            citation = f"[{row.gene}](https://doi.org/{row.supporting_reference_doi})"
+            lines.append(f"{citation} ({row.evidence_level}). {row.diabetes_relevance} {row.notes}")
     return {"rq": "RQ4", "question": "Are the consistent genes supported by biological literature?", "lines": lines}
 
 

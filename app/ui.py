@@ -3,7 +3,7 @@
 import streamlit as st
 
 DISCLAIMER = (
-    "Research prototype built on a public dataset of 63 pancreatic-islet samples. "
+    "Research prototype based on public pancreatic-islet expression data. "
     "It is not a diagnostic tool and must not be used for medical decisions."
 )
 

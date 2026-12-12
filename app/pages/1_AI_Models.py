@@ -9,6 +9,7 @@ import altair as alt
 import streamlit as st
 
 from app import services, ui
+from src.stability import consistency_summary
 
 ui.page_setup("AI: Models, SHAP and Stability", "Artificial Intelligence, Research Methodology")
 
@@ -69,7 +70,11 @@ with stability_tab:
             st.dataframe(analysis["across"].round(3), hide_index=True)
     if analysis["consistent"] is not None:
         st.subheader("Consistent genes")
-        st.metric("Genes consistent across all models", int(analysis["consistent"]["consistent"].sum()))
+        st.caption("A gene must reach the threshold in every model. The cutoffs include ties.")
+        summary = consistency_summary(analysis["consistent"])
+        summary["threshold"] = summary["threshold"].map("{:.0%}".format)
+        st.dataframe(summary.rename(columns={"threshold": "Minimum frequency", "n_genes": "Count",
+                                             "genes": "Genes"}), hide_index=True)
         st.dataframe(analysis["consistent"].round(3), hide_index=True)
 
 with stats_tab:

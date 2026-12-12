@@ -65,9 +65,9 @@
     "FAM105A": 0.0015549549701645475
   },
   "worker_id": "sequential",
-  "submitted_at": 1796801293.3958197,
-  "started_at": 1796801293.3958197,
-  "finished_at": 1796801294.2534342,
+  "submitted_at": 1797074710.57978,
+  "started_at": 1797074710.57978,
+  "finished_at": 1797074712.0067213,
   "queue_wait_seconds": 0.0,
   "redelivered": false
 }

@@ -65,9 +65,9 @@
     "PHLDA1": 0.0007710099750731874
   },
   "worker_id": "sequential",
-  "submitted_at": 1796801293.3958197,
-  "started_at": 1796801294.254433,
-  "finished_at": 1796801295.193539,
-  "queue_wait_seconds": 0.8586132526397705,
+  "submitted_at": 1797074710.57978,
+  "started_at": 1797074712.0097218,
+  "finished_at": 1797074713.0424907,
+  "queue_wait_seconds": 1.4299416542053223,
   "redelivered": false
 }

@@ -65,9 +65,9 @@
     "ERO1B": 0.0005114294770032475
   },
   "worker_id": "sequential",
-  "submitted_at": 1796801293.3958197,
-  "started_at": 1796801299.1969185,
-  "finished_at": 1796801300.0395484,
-  "queue_wait_seconds": 5.801098823547363,
+  "submitted_at": 1797074710.57978,
+  "started_at": 1797074716.929289,
+  "finished_at": 1797074717.8041613,
+  "queue_wait_seconds": 6.349509000778198,
   "redelivered": false
 }
