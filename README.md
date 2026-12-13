@@ -1,512 +1,807 @@
 # Distributed System for AI-Based Diabetes Prediction
 
-This project uses human pancreatic-islet gene expression from GSE41762 and GSE76894 to classify type 2 diabetes (T2D) status. It compares Logistic Regression, Random Forest and XGBoost across 50 train/test splits and examines how consistently SHAP ranks genes across models and splits.
+A research project that combines **machine learning, explainable AI, computational biology, and distributed computing** to study gene-expression patterns associated with type 2 diabetes (T2D).
 
-The [combined analysis](#results-for-gse41762-and-gse76894) covers **180 samples** and **12,510 genes**. Six genes met the main SHAP consistency threshold. The distributed benchmark measured a 2.53× speedup with four RabbitMQ workers on 150 tasks. The [Streamlit dashboard](#dashboard-app) displays the saved results.
+The project uses human pancreatic-islet gene-expression data from GEO studies **GSE41762** and **GSE76894**. It compares Logistic Regression, Random Forest, and XGBoost, uses SHAP to analyse feature importance, examines gene-selection stability, performs differential-expression and pathway analyses, and benchmarks a RabbitMQ-based coordinator-worker system.
 
-> **Research prototype only.** These models classify the status recorded for each sample. They do not diagnose diabetes or estimate future risk. SHAP explains model behaviour and cannot establish causality.
+> **Research prototype only.** The models classify the diabetes status recorded for a sample. They are not medical diagnostic tools and do not predict an individual's future diabetes risk. SHAP describes model behaviour; it does not establish biological causality.
 
-## Team and courses
+---
+
+## Table of Contents
+
+1. [Project Overview](#project-overview)
+2. [Research Questions](#research-questions)
+3. [Dataset](#dataset)
+4. [Methodology](#methodology)
+5. [Main Results](#main-results)
+6. [System Architecture](#system-architecture)
+7. [Repository Structure](#repository-structure)
+8. [Requirements](#requirements)
+9. [Installation](#installation)
+10. [Running the Project](#running-the-project)
+11. [Dashboard](#dashboard)
+12. [Generated Outputs](#generated-outputs)
+13. [Reproducibility and Limitations](#reproducibility-and-limitations)
+14. [Troubleshooting](#troubleshooting)
+15. [Team and Courses](#team-and-courses)
+16. [References](#references)
+
+---
+
+## 1. Project Overview
+
+This project investigates diabetes-related gene-expression patterns using machine-learning models and evaluates how distributed computing can improve the execution of repeated experiments.
+
+The project consists of four main areas:
+
+| Area | Main Components |
+|---|---|
+| Artificial Intelligence | Machine learning, model evaluation, SHAP, gene-selection stability |
+| Computational Biology | Differential expression, pathway enrichment, gene evidence |
+| Distributed Systems | RabbitMQ, Docker, worker management, performance benchmarking |
+| Research Methodology | Repeated experiments, statistical tests, confidence intervals |
+
+### Main Features
+
+- Three machine-learning models: Logistic Regression, Random Forest, and XGBoost.
+- SHAP explanations to identify important gene-expression features.
+- Gene-selection frequency and Jaccard similarity analysis.
+- Differential-expression analysis between diabetic and non-diabetic samples.
+- Biological pathway enrichment using g:Profiler.
+- RabbitMQ-based task distribution.
+- Docker-based coordinator-worker deployment.
+- Worker-failure testing and task recovery.
+- Streamlit dashboard for viewing results and running experiments.
+
+---
+
+## 2. Research Questions
+
+The project addresses five research questions:
+
+1. **RQ1:** How accurately can Logistic Regression, Random Forest, and XGBoost classify diabetes status from gene-expression data?
+2. **RQ2:** Which genes contribute most to each model's predictions according to SHAP?
+3. **RQ3:** How consistent are SHAP-important genes across models and random splits?
+4. **RQ4:** How strongly are consistently important genes supported by biological literature and expression analysis?
+5. **RQ5:** How does distributed execution affect runtime, scalability, resource use, and fault tolerance?
+
+---
+
+## 3. Dataset
+
+The main analysis uses the processed dataset:
+
+`data/processed/merged_GSE41762_GSE76894.csv`
+
+### Dataset Summary
+
+| Property | Value |
+|---|---:|
+| Total samples | 180 |
+| Gene-expression features | 12,510 |
+| Non-diabetic samples | 141 |
+| Diabetic samples | 39 |
+
+The dataset combines two Gene Expression Omnibus (GEO) studies:
+
+| GEO Study | Platform | Non-Diabetic | Diabetic | Total |
+|---|---|---:|---:|---:|
+| [GSE41762](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE41762) | GPL6244 - Human Gene 1.0 ST | 57 | 20 | 77 |
+| [GSE76894](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE76894) | GPL570 - Human Genome U133 Plus 2.0 | 84 | 19 | 103 |
+| **Combined** | | **141** | **39** | **180** |
+
+### Dataset Columns
+
+- `Sample_ID`: Unique identifier for each sample.
+- Gene-expression columns: Numerical gene-expression measurements.
+- `Diabetes_Status`: Target variable used for classification.
+
+The target variable uses the following labels:
+
+| Value | Meaning |
+|---|---|
+| 0 | Non-diabetic |
+| 1 | Diabetic |
+
+`Sample_ID` is excluded from the model input features.
+
+The main pipeline starts from the processed combined CSV. The upstream cross-platform probe mapping and merging process is not recreated by the automated analysis stages in this repository.
+
+---
+
+## 4. Methodology
+
+### 4.1 Machine-Learning Models
+
+The project evaluates three classification algorithms:
+
+**Logistic Regression**
+- Used as a linear classification baseline.
+- Includes feature standardisation.
+- Uses `C=0.1`.
+
+**Random Forest**
+- Uses an ensemble of decision trees.
+- Supports nonlinear relationships.
+- Uses balanced class weights.
+
+**XGBoost**
+- Uses gradient-boosted decision trees.
+- Supports complex feature relationships.
+- Uses `scale_pos_weight=6`.
+
+All models use median imputation and ANOVA feature selection, selecting up to 50 features using the training data.
+
+### 4.2 Model Evaluation
+
+The main analysis performs 50 stratified 80/20 train/test splits.
+
+Each iteration produces three independent experiment tasks:
+
+1. Logistic Regression
+2. Random Forest
+3. XGBoost
+
+This results in:
+
+- 50 experiment iterations.
+- 3 models per iteration.
+- 150 total experiment tasks.
+- 144 training samples and 36 test samples per iteration.
+
+The models use the same train/test split within each iteration to allow fair comparisons.
+
+The evaluation metrics include:
+
+- Accuracy
+- Balanced Accuracy
+- Precision
+- Recall
+- F1 Score
+- ROC-AUC
+- PR-AUC
+
+### 4.3 SHAP Analysis
+
+SHAP is used to explain the influence of gene-expression features on model predictions.
+
+The analysis calculates mean absolute SHAP values for the diabetic class using held-out test samples.
+
+The results are used to identify important genes and examine how consistently they appear across different models and experiment splits.
+
+### 4.4 Gene Stability Analysis
+
+Gene-selection stability is evaluated using:
+
+**Selection Frequency**
+
+Measures how often a gene appears in the top 20 SHAP-ranked genes across 50 iterations.
+
+**Jaccard Similarity**
+
+Measures the overlap between two gene lists.
+
+The project compares:
+
+- Logistic Regression vs Random Forest.
+- Logistic Regression vs XGBoost.
+- Random Forest vs XGBoost.
+- Gene selections across different experiment iterations.
+
+The default consistency threshold is 50% for every model.
+
+### 4.5 Computational Biology Analysis
+
+The biology component includes three main analyses:
+
+**Differential Expression**
+
+Uses Welch's t-test to compare gene-expression levels between diabetic and non-diabetic samples. P-values are adjusted using the Benjamini-Hochberg procedure.
+
+**Pathway Enrichment**
+
+Uses g:Profiler to identify biological processes and pathways associated with selected genes.
+
+The analysis includes:
+- Gene Ontology Biological Processes.
+- KEGG pathways.
+- Reactome pathways.
+
+**Gene Evidence Table**
+
+Combines SHAP selection frequency, expression statistics, and literature findings to provide supporting biological context for selected genes.
+
+### 4.6 Distributed Computing
+
+The distributed system uses a coordinator-worker architecture.
+
+The coordinator creates experiment tasks and publishes them to RabbitMQ. Workers consume tasks from the queue, execute the assigned experiments, and save their results.
+
+The benchmark compares:
+
+- Sequential execution.
+- One worker.
+- Two workers.
+- Four workers.
+
+It measures execution time, throughput, CPU usage, memory consumption, queue waiting time, speedup, and parallel efficiency.
+
+---
+
+## 5. Main Results
+
+### 5.1 Model Performance
+
+Mean performance across 50 experiment splits:
+
+| Metric | Logistic Regression | Random Forest | XGBoost |
+|---|---:|---:|---:|
+| Accuracy | **0.7828 ± 0.0569** | 0.7678 ± 0.0649 | 0.7244 ± 0.0889 |
+| Balanced Accuracy | **0.7398 ± 0.0806** | 0.7195 ± 0.0931 | 0.7345 ± 0.0965 |
+| Precision | **0.5154 ± 0.0987** | 0.4914 ± 0.1305 | 0.4481 ± 0.1272 |
+| Recall | 0.6625 ± 0.1541 | 0.6325 ± 0.1793 | **0.7525 ± 0.1567** |
+| F1 Score | **0.5734 ± 0.1069** | 0.5443 ± 0.1309 | 0.5542 ± 0.1204 |
+| ROC-AUC | **0.8419 ± 0.0726** | 0.8151 ± 0.0889 | 0.8317 ± 0.0829 |
+| PR-AUC | 0.6438 ± 0.1367 | 0.5999 ± 0.1526 | **0.6451 ± 0.1525** |
+
+Logistic Regression achieved the highest mean balanced accuracy, F1 score, and ROC-AUC. XGBoost achieved the highest recall and PR-AUC.
+
+### 5.2 Consistent SHAP Genes
+
+Six genes appeared in the top 20 SHAP-ranked genes in at least 50% of the experiment splits for every model.
+
+| Gene | Logistic Regression | Random Forest | XGBoost |
+|---|---:|---:|---:|
+| SLC2A2 | 100% | 100% | 100% |
+| IAPP | 98% | 100% | 100% |
+| HHATL | 94% | 100% | 100% |
+| CHL1 | 98% | 100% | 90% |
+| ERO1B | 88% | 100% | 100% |
+| C15orf59 | 52% | 94% | 90% |
+
+Random Forest and XGBoost achieved the highest average between-model Jaccard similarity on the same split, with a mean score of **0.661**.
+
+### 5.3 Differential Expression and Pathways
+
+The differential-expression analysis identified:
+
+- 665 genes with adjusted p-values below 0.05.
+- 550 genes with lower mean expression in diabetic samples.
+- 115 genes with higher mean expression in diabetic samples.
+
+The pathway enrichment results included:
+
+- 67 significant terms for the differentially expressed genes.
+- 3 significant terms for the six consistent SHAP genes.
+
+### 5.4 Distributed System Performance
+
+Mean execution time across three benchmark repetitions:
+
+| Workload | Sequential | 1 Worker | 2 Workers | 4 Workers |
+|---|---:|---:|---:|---:|
+| 9 tasks | 3.87 s | 4.05 s | 2.47 s | **1.74 s** |
+| 30 tasks | 13.20 s | 13.58 s | 7.94 s | **6.50 s** |
+| 150 tasks | 75.27 s | 68.46 s | 45.89 s | **29.74 s** |
+
+Four workers achieved the shortest execution time for every workload.
+
+For 150 tasks:
+
+- Sequential execution: 75.27 seconds.
+- Four-worker execution: 29.74 seconds.
+- Speedup: 2.53×.
+- Parallel efficiency: 63.3%.
+- Throughput: 5.05 tasks per second.
+
+### 5.5 Resource Consumption
+
+Results for the largest workload of 150 tasks:
+
+| Configuration | Mean CPU Usage | Peak Memory |
+|---|---:|---:|
+| Sequential | 91.9% | 717.2 MiB |
+| 1 Worker | 88.2% | 329.9 MiB |
+| 2 Workers | 175.8% | 577.6 MiB |
+| 4 Workers | 340.7% | 1,073.6 MiB |
+
+CPU usage is aggregated across the runner and worker containers, so it can exceed 100%.
+
+Four workers achieved the best performance but required the most CPU and memory resources.
+
+### 5.6 Worker Failure Testing
+
+A worker-failure test was conducted using two workers and 30 tasks.
+
+One worker was stopped while tasks were being processed.
+
+| Metric | Result |
+|---|---:|
+| Planned Tasks | 30 |
+| Completed Tasks | 30 |
+| Unique Task Results | 30 |
+| Redelivered Tasks | 1 |
+| Approximate Recovery Time | 4.25 seconds |
+
+The test demonstrated that RabbitMQ could redeliver an unfinished task and allow the remaining worker to complete it.
+
+The system uses at-least-once delivery and idempotent result storage. It does not claim exactly-once task execution.
+
+---
+
+## 6. System Architecture
+
+The system consists of four main components:
+
+1. **Coordinator:** Generates experiment tasks and publishes them to RabbitMQ.
+2. **RabbitMQ:** Stores tasks and distributes them to available workers.
+3. **Workers:** Execute machine-learning experiments and save their results.
+4. **Result Storage:** Stores task results and experiment summaries as JSON files.
+
+### Architecture Diagram
+
+```text
+                    publish tasks
++-------------+ ----------------------> +----------------------+
+| Coordinator |                          | RabbitMQ Task Queue  |
++-------------+                          +----------------------+
+                                                |
+                                      distributes tasks
+                         +----------------------+----------------------+
+                         |                      |                      |
+                    +-----------+          +-----------+          +-----------+
+                    | Worker 1  |          | Worker 2  |   ...    | Worker N  |
+                    +-----------+          +-----------+          +-----------+
+                         |                      |                      |
+                         +----------------------+----------------------+
+                                                |
+                                         save JSON results
+                                                v
+                                  results/runs/<run_id>/tasks/
+
+              Repeated failures (up to 3 attempts)
+                              |
+                              v
+                       Dead-letter Queue
+```
+
+### Task Processing Workflow
+
+1. The coordinator generates tasks based on the selected workload.
+2. Each task receives a unique identifier.
+3. Tasks are published as persistent messages to RabbitMQ.
+4. RabbitMQ stores the messages in the task queue.
+5. Available workers consume and execute tasks.
+6. Workers save their results as JSON files.
+7. Workers acknowledge messages after successfully saving results.
+8. The coordinator collects completed results and generates a summary.
+
+### Worker Reliability
+
+- Workers use `prefetch_count = 1`.
+- Messages are acknowledged only after results are saved.
+- Unacknowledged tasks can be redelivered after worker disconnection.
+- Task results are written atomically using their task identifiers.
+- Repeated failures can be routed to a dead-letter queue.
+- The maximum number of processing attempts is three.
+
+All benchmark containers run on the same physical computer. Therefore, the benchmark evaluates concurrency across containers and processes on one host rather than communication across separate physical machines.
+
+---
+
+## 7. Repository Structure
+
+```text
+project-root/
+│
+├── run_all.py
+├── README.md
+├── requirements.txt
+├── requirements-worker.txt
+├── Dockerfile
+├── docker-compose.yml
+│
+├── app/
+│   ├── Home.py
+│   ├── services.py
+│   ├── ui.py
+│   ├── demo.py
+│   └── pages/
+│       ├── AI Models
+│       ├── Biology
+│       ├── Distributed Systems
+│       ├── Research Summary
+│       ├── Prediction Demo
+│       └── Run Experiments
+│
+├── src/
+│   ├── config.py
+│   ├── preprocessing.py
+│   ├── models.py
+│   ├── evaluation.py
+│   ├── gene_labels.py
+│   ├── tasks.py
+│   ├── run_store.py
+│   ├── task_runner.py
+│   ├── explain.py
+│   └── stability.py
+│
+├── experiments/
+│   ├── run_sequential.py
+│   ├── analyze_stability.py
+│   ├── statistical_tests.py
+│   ├── benchmark.py
+│   ├── failure_test.py
+│   └── compare_runs.py
+│
+├── distributed/
+│   ├── rabbit.py
+│   ├── worker.py
+│   └── coordinator.py
+│
+├── biology/
+│   ├── differential_expression.py
+│   ├── pathway_enrichment.py
+│   ├── gene_evidence_table.py
+│   └── gene_literature.csv
+│
+├── data/
+│   └── processed/
+│
+├── notebooks/
+│
+└── results/
+    ├── runs/
+    ├── stability/
+    ├── biology/
+    ├── distributed/
+    └── models/
+```
+
+### Important Directories
+
+| Directory | Purpose |
+|---|---|
+| `app/` | Streamlit dashboard |
+| `src/` | Shared machine-learning and experiment code |
+| `experiments/` | Model experiments and distributed benchmarks |
+| `distributed/` | RabbitMQ coordinator and worker implementation |
+| `biology/` | Differential-expression and pathway analysis |
+| `data/processed/` | Processed gene-expression datasets |
+| `notebooks/` | Jupyter notebooks for exploration |
+| `results/` | Generated experiment outputs |
+
+---
+
+## 8. Requirements
+
+Before running the project, make sure the following are installed:
+
+| Requirement | Purpose |
+|---|---|
+| Python 3.12 or newer | Runs the Python application |
+| Docker Desktop | Runs the distributed system |
+| Docker Compose | Manages containers |
+| Git | Clones the repository |
+| Internet connection | Required for pathway enrichment |
+
+---
+
+## 9. Installation
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/davidhalim22/Distributed-System-for-AI-Based-Diabetes-Prediction.git
+
+cd Distributed-System-for-AI-Based-Diabetes-Prediction
+```
+
+### Step 2: Create a Virtual Environment
+
+**Windows PowerShell:**
+
+```powershell
+python -m venv .venv
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+
+source .venv/bin/activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+
+python -m pip install -r requirements.txt
+```
+
+The host requirements include JupyterLab.
+
+To open the notebooks:
+
+```bash
+jupyter lab
+```
+
+The worker Docker image installs its dependencies separately using:
+
+`requirements-worker.txt`
+
+---
+
+## 10. Running the Project
+
+Run all commands from the project root with the virtual environment activated.
+
+### Recommended: Use the Main Runner
+
+The project includes `run_all.py` to execute the different stages.
+
+| Command | Description |
+|---|---|
+| `python run_all.py smoke` | Runs a short test with 3 iterations and 9 tasks. |
+| `python run_all.py ai` | Runs the 50-iteration AI analysis, stability analysis, and statistical tests. |
+| `python run_all.py biology` | Runs differential expression, pathway enrichment, and the gene evidence table. |
+| `python run_all.py distributed` | Runs Docker benchmarks and worker-failure testing. |
+| `python run_all.py all` | Runs all stages in sequence. |
+
+### Run the Complete Project
+
+```bash
+python run_all.py all
+```
+
+Make sure Docker Desktop is running before executing the distributed stage.
+
+### Additional Options
+
+| Option | Description |
+|---|---|
+| `--run-id NAME` | Sets the experiment run name. |
+| `--iterations N` | Sets the number of model experiment iterations. Default: 50. |
+| `--overwrite` | Re-runs an existing AI analysis. |
+| `--quick` | Runs a shorter distributed benchmark. |
+| `--skip-pathway` | Skips online pathway enrichment. |
+| `--dry-run` | Displays commands without executing them. |
+
+### Examples
+
+Run the AI analysis again:
+
+```bash
+python run_all.py ai --overwrite
+```
+
+Run 20 iterations with a new run ID:
+
+```bash
+python run_all.py ai --run-id my_analysis --iterations 20 --overwrite
+```
+
+Run the biology analysis for the same run:
+
+```bash
+python run_all.py biology --run-id my_analysis
+```
+
+Skip pathway enrichment:
+
+```bash
+python run_all.py biology --skip-pathway
+```
+
+Run a shorter distributed benchmark:
+
+```bash
+python run_all.py distributed --quick
+```
+
+Preview the complete workflow:
+
+```bash
+python run_all.py all --dry-run
+```
+
+> **Note:** The AI stage reuses an existing run unless `--overwrite` is supplied. Use a new `--run-id` when starting a separate analysis. Pass the same ID to later stages that depend on that analysis.
+
+### Individual Commands
+
+For users who want to run each component separately:
+
+**AI and Research Methodology**
+
+```bash
+python -m experiments.run_sequential --run-id stability_merged_GSE41762_GSE76894 --iterations 50 --tag analysis
+
+python -m experiments.analyze_stability --run-id stability_merged_GSE41762_GSE76894 --top-n 20 --threshold 0.5
+
+python -m experiments.statistical_tests --run-id stability_merged_GSE41762_GSE76894
+```
+
+**Computational Biology**
+
+```bash
+python -m biology.differential_expression
+
+python -m biology.pathway_enrichment --source expression
+
+python -m biology.pathway_enrichment --source shap --run-id stability_merged_GSE41762_GSE76894
+
+python -m biology.gene_evidence_table --run-id stability_merged_GSE41762_GSE76894
+```
+
+**Distributed Systems**
+
+Docker Desktop must be running.
+
+```bash
+docker compose build
+
+docker compose up -d --scale worker=2 worker
+
+docker compose run --rm runner python -m distributed.coordinator --run-id smoke_dist --workers 2 --iterations 2 --tag analysis
+
+python -m experiments.benchmark
+
+python -m experiments.compare_runs
+
+python -m experiments.failure_test
+
+docker compose down
+```
+
+---
+
+## 11. Dashboard
+
+The project includes a Streamlit dashboard for viewing experiment results.
+
+### Start the Dashboard
+
+```bash
+streamlit run app/Home.py
+```
+
+If the command is not recognised:
+
+```bash
+python -m streamlit run app/Home.py
+```
+
+Open the application in your browser:
+
+**http://localhost:8501**
+
+### Dashboard Pages
+
+| Page | Description |
+|---|---|
+| Home | Dataset information and available results |
+| AI Models | Model metrics, confidence intervals, SHAP gene frequency, Jaccard similarity, and statistical tests |
+| Biology | Differential-expression results, pathway enrichment, and gene evidence |
+| Distributed Systems | Scaling results, worker status, failure testing, and RabbitMQ information |
+| Research Summary | Main research findings and limitations |
+| Prediction Demo | SHAP explanations for selected held-out samples |
+| Run Experiments | Starts experiment stages and displays execution logs |
+
+The dashboard reads the configured dataset and saved results. Run the relevant experiment stage before opening pages whose outputs are not yet available.
+
+The Prediction Demo is an educational model-explanation feature, not a medical diagnostic tool.
+
+---
+
+## 12. Generated Outputs
+
+The project automatically saves experiment results under the `results/` directory.
+
+| Location | Contents |
+|---|---|
+| `results/runs/<run_id>/tasks/*.json` | Model metrics, SHAP importance, and task timings |
+| `results/runs/<run_id>/run_summary.json` | Execution time, throughput, queue waiting time, and redelivery information |
+| `results/stability/<run_id>/performance_summary.csv` | Mean and standard deviation of model metrics |
+| `results/stability/<run_id>/selection_frequency.csv` | Gene-selection frequency |
+| `results/stability/<run_id>/consistent_genes.csv` | Consistent genes across models |
+| `results/stability/<run_id>/jaccard_*.csv` | Jaccard similarity results |
+| `results/stability/<run_id>/confidence_intervals.csv` | Bootstrap confidence intervals |
+| `results/stability/<run_id>/model_tests.csv` | Statistical comparison results |
+| `results/biology/differential_expression.csv` | Gene-expression differences and adjusted p-values |
+| `results/biology/pathway_enrichment_*.csv` | Pathway enrichment results |
+| `results/biology/gene_evidence_table.csv` | Gene evidence and literature information |
+| `results/distributed/scaling_summary.csv` | Distributed benchmark measurements |
+| `results/distributed/scaling_comparison.png` | Runtime and speedup comparison plot |
+| `results/runs/failure_01/failure_report.json` | Worker-failure experiment results |
+
+The exact output folders for the main model analysis depend on the selected `run_id`.
+
+---
+
+## 13. Reproducibility and Limitations
+
+### Reproducibility
+
+- The default model analysis uses 50 stratified splits with seeds 42–91.
+- The models use fixed random-state settings where applicable.
+- All three models use matching train/test splits within each iteration.
+- Feature imputation and feature selection are fitted using training data.
+- The sequential baseline and distributed workers use the same task-processing function and Docker image.
+- Host and worker dependencies are maintained separately.
+
+### Limitations
+
+- The dataset contains 180 samples, including only 39 diabetic samples.
+- Each test split contains eight diabetic samples, so correctly identifying one additional diabetic sample changes recall by 12.5 percentage points.
+- The 50 splits reuse samples and do not represent independent validation cohorts.
+- The two GEO studies use different microarray platforms and study definitions.
+- The analysis does not include a separate external validation dataset.
+- A large number of features compared with the number of samples creates an overfitting risk.
+- SHAP and differential-expression analysis use the same sample pool, so their agreement is not independent validation.
+- Distributed benchmarks run on one physical computer.
+- The worker-failure test covers one interrupted worker and one redelivered task, not all possible failure scenarios.
+
+---
+
+## 14. Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `streamlit` is not recognised | Run `python -m streamlit run app/Home.py`. |
+| PowerShell cannot activate the virtual environment | Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then activate again. |
+| Docker is not installed or not running | Install and start Docker Desktop. |
+| `ModuleNotFoundError: src` | Run commands from the project root using `python -m ...`. |
+| Dataset not found | Check that the processed CSV exists in `data/processed/`. |
+| Run already exists | Use a new `--run-id` or add `--overwrite` to the AI-stage command. |
+| Pathway enrichment fails | Check the internet connection or use `--skip-pathway`. |
+| Installation fails due to a long Windows path | Move the project to a shorter directory path and retry. |
+
+---
+
+## 15. Team and Courses
+
+### Team Members
 
 | Member | Student ID |
 |---|---|
 | David Nathanael Halim | 2802569346 |
 | Imanuel Sheva G Simanjuntak | 2802499592 |
 
-The project spans four BINUS courses.
+### Course Contributions
 
-| Tag | Course | What it covers |
+| Tag | Course | Project Contribution |
 |---|---|---|
-| **AI** | COMP6065001 Artificial Intelligence | Models, evaluation, SHAP, Jaccard stability |
-| **CB** | SCIE6062001 Computational Biology | Differential expression, pathway enrichment, gene evidence table |
-| **DS** | COMP6705001 Distributed Systems | RabbitMQ task queue, workers, scaling, fault tolerance |
-| **RM** | COMP6696001 Research Methodology | Research design, statistical tests, experiment documentation |
+| AI | COMP6065001 Artificial Intelligence | Machine-learning models, evaluation, SHAP, and gene stability |
+| CB | SCIE6062001 Computational Biology | Differential expression, pathway enrichment, and gene evidence |
+| DS | COMP6705001 Distributed Systems | RabbitMQ, workers, scaling, and fault tolerance |
+| RM | COMP6696001 Research Methodology | Research design, statistical tests, and experiment documentation |
 
-## Research questions
+---
 
-1. **RQ1** How accurately can Logistic Regression, Random Forest and XGBoost predict diabetes status from gene expression?
-2. **RQ2** Which genes contribute most to each model's predictions according to SHAP?
-3. **RQ3** How consistent are the SHAP-important genes across models and across random splits?
-4. **RQ4** To what extent are the consistently important genes supported by the biological literature?
-5. **RQ5** How does distributed execution affect runtime, scalability and fault tolerance?
+## 16. References
 
-## Dataset
+1. RabbitMQ, [Consumer Acknowledgements and Publisher Confirms](https://www.rabbitmq.com/docs/confirms).
+2. Docker, [Docker Compose Documentation](https://docs.docker.com/compose/).
+3. G. M. Amdahl, "Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities," *Proceedings of the Spring Joint Computer Conference*, 1967, pp. 483–485. [DOI: 10.1145/1465482.1465560](https://doi.org/10.1145/1465482.1465560).
+4. A. Rosengren, L. Groop, and E. Renström, [GSE41762 - Expression data from human pancreatic islets](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE41762), NCBI Gene Expression Omnibus.
+5. M. Solimena et al., [GSE76894 - IMIDIA pancreatic-islet expression data from organ donors](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE76894), NCBI Gene Expression Omnibus.
+6. S. M. Lundberg and S.-I. Lee, [A Unified Approach to Interpreting Model Predictions](https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html), *Advances in Neural Information Processing Systems*, 2017.
+7. Additional gene-level literature references are maintained in [`biology/gene_literature.csv`](biology/gene_literature.csv).
 
-The [combined dataset](data/processed/merged_GSE41762_GSE76894.csv) contains **180 human pancreatic-islet samples** with 12,510 gene-expression features per sample. The two studies used different Affymetrix microarrays.
+---
 
-| GEO study | Platform | Non-diabetic | Diabetic | Total |
-|---|---|---:|---:|---:|
-| [GSE41762](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE41762) | GPL6244 · Human Gene 1.0 ST | 57 | 20 | 77 |
-| [GSE76894](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE76894) | GPL570 · Human Genome U133 Plus 2.0 | 84 | 19 | 103 |
-| **Combined** | | **141** | **39** | **180** |
+## AI Assistance and External Code
 
-Each row has a unique `Sample_ID`. The models exclude that identifier and predict `Diabetes_Status` (0 = non-diabetic, 1 = diabetic). The analysis starts from the processed CSV. The repository does not include the steps that mapped the two platforms' probes to genes and merged the studies.
+Parts of this project were developed with AI assistance (Claude) and reviewed by the team. The AI-use declaration is submitted separately with the course reports.
 
-## Results for GSE41762 and GSE76894
+The final course submission should identify which parts were developed by the team and which parts were adapted from external sources.
 
-The [main analysis](results/stability/stability_merged_GSE41762_GSE76894/) completed **150 tasks** across 50 stratified 80/20 splits. All three models used the same 144 training samples and 36 test samples in each iteration. Each test set contained 8 diabetic and 28 non-diabetic samples.
-
-### RQ1 — How well did the models classify diabetes status?
-
-**Logistic Regression** had the highest mean balanced accuracy (0.7398), F1 (0.5734) and ROC-AUC (0.8419). **XGBoost** had the highest recall (0.7525) and the lowest precision (0.4481). It detected more diabetic samples at the cost of more false positives.
-
-The [scores](results/stability/stability_merged_GSE41762_GSE76894/performance_summary.csv) are means ± standard deviations across splits. Bold marks the highest mean in each row. PR-AUC uses average precision.
-
-| Metric | Logistic Regression | Random Forest | XGBoost |
-|---|---:|---:|---:|
-| Accuracy | **0.7828** ± 0.0569 | 0.7678 ± 0.0649 | 0.7244 ± 0.0889 |
-| Balanced accuracy | **0.7398** ± 0.0806 | 0.7195 ± 0.0931 | 0.7345 ± 0.0965 |
-| Precision | **0.5154** ± 0.0987 | 0.4914 ± 0.1305 | 0.4481 ± 0.1272 |
-| Recall | 0.6625 ± 0.1541 | 0.6325 ± 0.1793 | **0.7525** ± 0.1567 |
-| F1 | **0.5734** ± 0.1069 | 0.5443 ± 0.1309 | 0.5542 ± 0.1204 |
-| ROC-AUC | **0.8419** ± 0.0726 | 0.8151 ± 0.0889 | 0.8317 ± 0.0829 |
-| PR-AUC | 0.6438 ± 0.1367 | 0.5999 ± 0.1526 | **0.6451** ± 0.1525 |
-
-XGBoost's recall exceeded Logistic Regression's by 9 percentage points and Random Forest's by 12 points (both Holm-adjusted p < 0.001). Logistic Regression and XGBoost both scored above Random Forest on ROC-AUC and PR-AUC. Their own PR-AUC scores differed by just 0.0013 (adjusted p = 0.909). None of the pairwise comparisons for balanced accuracy or F1 reached the 0.05 threshold.
-
-<details>
-<summary>95% confidence intervals and paired model tests</summary>
-
-The [bootstrap intervals](results/stability/stability_merged_GSE41762_GSE76894/confidence_intervals.csv) use 10,000 resamples of the 50 split scores per model. The splits reuse samples, so these intervals and p-values describe variation within this dataset. They do not measure uncertainty on an independent cohort.
-
-| Metric | Logistic Regression | Random Forest | XGBoost |
-|---|---:|---:|---:|
-| Balanced accuracy | 0.717–0.761 | 0.693–0.745 | 0.708–0.761 |
-| Recall | 0.620–0.705 | 0.580–0.680 | 0.710–0.795 |
-| F1 | 0.544–0.602 | 0.508–0.579 | 0.521–0.587 |
-| ROC-AUC | 0.822–0.861 | 0.790–0.839 | 0.808–0.854 |
-| PR-AUC | 0.606–0.681 | 0.559–0.642 | 0.603–0.687 |
-
-The [model tests](results/stability/stability_merged_GSE41762_GSE76894/model_tests.csv) report a Friedman p-value across all three models and paired Wilcoxon p-values with Holm correction across the three comparisons for each metric. LR, RF and XGB denote Logistic Regression, Random Forest and XGBoost.
-
-| Metric | Friedman | LR vs RF | LR vs XGB | RF vs XGB |
-|---|---:|---:|---:|---:|
-| Balanced accuracy | 0.137 | 0.265 | 0.505 | 0.293 |
-| Recall | <0.001 | 0.169 | <0.001 | <0.001 |
-| F1 | 0.143 | 0.306 | 0.306 | 0.907 |
-| ROC-AUC | <0.001 | <0.001 | 0.095 | 0.025 |
-| PR-AUC | 0.002 | 0.002 | 0.909 | 0.002 |
-
-</details>
-
-### RQ2 — Which genes contributed most often?
-
-**SLC2A2** appeared in all 150 SHAP lists. It ranked first by mean absolute SHAP value on 30 of 50 Logistic Regression splits and 13 of 50 Random Forest splits. **HHATL** ranked first most often for XGBoost (14 of 50 splits).
-
-Six genes appeared in the [top 20](results/stability/stability_merged_GSE41762_GSE76894/selection_frequency.csv) on at least half of the splits **for every model**. The model columns count selections out of 50. The [expression analysis](results/biology/differential_expression.csv) gives the difference in mean log₂ expression (diabetic minus non-diabetic) and the adjusted p-value.
-
-| Gene | Logistic Regression | Random Forest | XGBoost | Log₂ difference | Adjusted p |
-|---|---:|---:|---:|---:|---:|
-| SLC2A2 | 50 (100%) | 50 (100%) | 50 (100%) | −1.456 | 9.36 × 10⁻⁵ |
-| IAPP | 49 (98%) | 50 (100%) | 50 (100%) | −0.720 | 1.03 × 10⁻³ |
-| HHATL | 47 (94%) | 50 (100%) | 50 (100%) | −0.893 | 5.40 × 10⁻⁸ |
-| CHL1 | 49 (98%) | 50 (100%) | 45 (90%) | −1.235 | 3.36 × 10⁻⁶ |
-| ERO1B | 44 (88%) | 50 (100%) | 50 (100%) | −0.713 | 2.50 × 10⁻⁵ |
-| C15orf59 | 26 (52%) | 47 (94%) | 45 (90%) | −0.541 | 1.07 × 10⁻⁵ |
-
-All six genes had lower mean expression in the diabetic group. The SHAP ranking measures how strongly a gene influenced predictions. The sign of the expression difference comes from the group means.
-
-### RQ3 — How stable were the gene lists?
-
-Random Forest and XGBoost had the most similar lists on the same split (mean Jaccard **0.661**). On average, lists from different models on the same split overlapped more than lists from the same model on different splits. Jaccard similarity divides the number of shared genes by the number of distinct genes in both lists.
-
-| Comparison | Pairs | Mean Jaccard ± SD |
-|---|---:|---:|
-| Logistic Regression vs Random Forest on the same split | 50 | 0.478 ± 0.079 |
-| Logistic Regression vs XGBoost on the same split | 50 | 0.481 ± 0.074 |
-| Random Forest vs XGBoost on the same split | 50 | 0.661 ± 0.082 |
-| Logistic Regression across splits | 1,225 | 0.275 ± 0.075 |
-| Random Forest across splits | 1,225 | 0.329 ± 0.075 |
-| XGBoost across splits | 1,225 | 0.327 ± 0.087 |
-
-The analysis ranks up to 20 genes with nonzero mean absolute SHAP values. XGBoost had fewer than 20 such genes on 38 of 50 splits. See the [between-model results](results/stability/stability_merged_GSE41762_GSE76894/jaccard_between_models.csv), [across-split results](results/stability/stability_merged_GSE41762_GSE76894/jaccard_across_iterations.csv) and [Jaccard plot](results/stability/stability_merged_GSE41762_GSE76894/jaccard_similarity.png).
-
-The [threshold analysis](results/stability/stability_merged_GSE41762_GSE76894/consistency_thresholds.csv) uses each gene's [lowest selection frequency](results/stability/stability_merged_GSE41762_GSE76894/consistent_genes.csv) across the three models. The models can select a gene on different splits.
-
-| Minimum per model | Splits per model | Genes | Gene names |
-|---|---:|---:|---|
-| 30% | ≥ 15 of 50 | 14 | SLC2A2, IAPP, HHATL, CHL1, ERO1B, C15orf59, ZDHHC9, MPP1, RIMKLA, RNF24, MGAT4A, STX11, ENTPD3, ADAMTS9 |
-| **50%** | **≥ 25 of 50** | **6** | **SLC2A2, IAPP, HHATL, CHL1, ERO1B, C15orf59** |
-| 70% | ≥ 35 of 50 | 5 | SLC2A2, IAPP, HHATL, CHL1, ERO1B |
-
-Logistic Regression selected C15orf59 on 26 splits, one more than the 25 required at the 50% cutoff. The other five genes appeared in at least 88% of each model's lists.
-
-### RQ4 — What biological evidence supports the findings?
-
-Welch's tests identified **665 of 12,510 genes** at a Benjamini–Hochberg false discovery rate below 0.05. Of these, 550 had lower mean expression in diabetic samples and 115 had higher expression. **HHATL** had the smallest adjusted p-value (5.40 × 10⁻⁸). All six consistent SHAP genes passed this cutoff.
-
-#### Literature evidence
-
-The [gene evidence table](results/biology/gene_evidence_table.csv) pairs the 30 highest-ranked genes with published findings. All 30 passed the expression cutoff. **17 have direct evidence and 13 have indirect evidence** under the criteria below. Of the six genes meeting the main SHAP cutoff, **five have direct evidence**. C15orf59 has indirect evidence.
-
-- **Direct** means a study reported a gene-specific result in human islets or pancreatic tissue in relation to T2D or donor glycaemia. This includes findings that differ from our results.
-- **Indirect** covers genetic associations, experiments in model systems, measurements in other tissues and genes identified only through exploratory networks. The classification describes the type of evidence. It does not establish causality or independent replication.
-
-| Consistent gene | Evidence | What the study found |
-|---|---|---|
-| SLC2A2 | Direct | [IMIDIA](https://doi.org/10.1007/s00125-017-4500-3) found lower expression in T2D islets. [Bacos et al.](https://doi.org/10.1172/JCI163612) found that reducing SLC2A2 in human islets impaired insulin release at high glucose. |
-| IAPP | Direct | [Asplund et al., Supplementary Table 2](https://doi.org/10.26508/lsa.202201376) reported lower IAPP RNA in T2D islets. The amount of RNA cannot tell us how much [amyloid accumulated in the tissue](https://doi.org/10.1016/j.ajpath.2011.02.036). |
-| HHATL | Direct | [Bacos et al., Figure 4](https://doi.org/10.1172/JCI163612) found lower expression in T2D islets. Reducing HHATL experimentally had no detectable effect on insulin release at high glucose. |
-| CHL1 | Direct | [IMIDIA](https://doi.org/10.1007/s00125-017-4500-3) reported lower expression in both organ-donor and surgical T2D islets. [Mouse beta-cell experiments](https://doi.org/10.1016/j.bbrc.2020.03.040) linked CHL1 to insulin granule positioning. |
-| ERO1B | Direct | [Ottosson-Laakso et al.](https://doi.org/10.2337/db17-0311) reported lower expression in islets from donors with hyperglycaemia. Higher expression correlated with greater insulin release. The paper uses the name ERO1LB. |
-| C15orf59 | Indirect | [GUARDIAN, Table 2](https://doi.org/10.2337/db14-0732) reported a suggestive association between rs896598 and insulin sensitivity (p = 5.83 × 10⁻⁷). It fell short of genome-wide significance. The current gene symbol is [INSYN1](https://www.ncbi.nlm.nih.gov/gene/388135/). |
-
-**Shared samples matter.** IMIDIA's organ-donor cohort is GSE76894. [Li et al.](https://doi.org/10.2147/DMSO.S178894) built their gene network using GSE41762, and [Xuan et al.](https://doi.org/10.3389/fendo.2025.1501159) also included GSE41762. Agreement with analyses of those samples cannot count as independent replication.
-
-**Comparison with human beta cells.** We matched all 30 gene labels to [Bandesh et al.](https://doi.org/10.1038/s44318-026-00744-w), using INSYN1 for C15orf59. Three genes had lower expression in T2D beta cells at the paper's FDR < 0.05 threshold. **SLC2A2** was the only one of the six consistent genes to meet it. MPP1 and FBXO17 were outside the six.
-
-| Gene | Whole-islet log₂ difference in this project | Beta-cell log₂ fold change in Bandesh et al. | Published beta-cell FDR |
-|---|---:|---:|---:|
-| SLC2A2 | −1.456 | −1.279 | 0.00903 |
-| MPP1 | −0.451 | −0.961 | 4.88 × 10⁻⁸ |
-| FBXO17 | −0.292 | −0.812 | 0.00128 |
-
-The external values come from [Dataset EV7 (Excel)](https://pmc-oa-opendata.s3.amazonaws.com/PMC13226668.1/44318_2026_744_MOESM10_ESM.xlsx), sheet `Beta`, comparison `T2D-ND`. The study measured individual cell types, while our arrays measured whole islets. The two approaches can give different directions. For example, [Avrahami et al.](https://doi.org/10.1016/j.molmet.2020.101057) reported higher TSPAN1 expression in T2D beta cells, whereas the pooled islet data showed lower expression. This comparison evaluates published gene associations and does not test our classifiers on an external cohort.
-
-See the [gene literature references](#gene-literature-references) for the studies behind all 30 reviews.
-
-#### Pathway enrichment
-
-The [enrichment analysis of the 665 differentially expressed genes](results/biology/pathway_enrichment_expression.csv) returned **67 significant terms**. These comprised 52 Gene Ontology biological processes, 10 Reactome pathways and 5 KEGG pathways. Signal release was the strongest result (GO:0023061, adjusted p = 4.63 × 10⁻¹⁰). Insulin secretion was the leading KEGG pathway (04911, adjusted p = 0.000809).
-
-The [enrichment analysis of the six consistent SHAP genes](results/biology/pathway_enrichment_shap.csv) yielded **three significant terms**. Each term overlapped two genes in the query.
-
-| Source | Term | Adjusted p |
-|---|---|---:|
-| KEGG 04950 | Maturity onset diabetes of the young | 0.00111 |
-| Reactome R-HSA-210745 | Regulation of gene expression in beta cells | 0.00250 |
-| Reactome R-HSA-186712 | Regulation of beta-cell development | 0.00962 |
-
-g:Profiler reported effective query sizes of 639 for the 665 expression genes and 5 for the 6 SHAP genes. Both analyses used the measured genes as the background and g:SCS correction at 0.05. The pathway names describe gene-set overlap and cannot identify a donor's diabetes subtype.
-
-### RQ5 — How did distributed execution affect runtime and recovery?
-
-Four workers were fastest at every workload. On **150 tasks**, mean runtime fell from **75.27 s** sequentially to **29.74 s** with four workers, a **2.53× speedup** at **63.3% efficiency**. One worker was slower than sequential execution on 9 and 30 tasks but faster on 150.
-
-The [benchmark](results/distributed/scaling_summary.csv) covered 36 Docker runs, with three repeats of each workload and execution mode. All 2,268 tasks completed. Times are means ± standard deviations across repeats. Speedup divides sequential mean time by the corresponding worker mean time. Efficiency divides speedup by worker count.
-
-| Tasks | Sequential (s) | 1 worker (s) | 2 workers (s) | 4 workers (s) | 4-worker speedup | 4-worker efficiency |
-|---|---:|---:|---:|---:|---:|---:|
-| 9 | 3.87 ± 0.06 | 4.05 ± 0.24 | 2.47 ± 0.05 | 1.74 ± 0.10 | 2.22× | 55.5% |
-| 30 | 13.20 ± 0.40 | 13.58 ± 0.05 | 7.94 ± 0.18 | 6.50 ± 0.30 | 2.03× | 50.8% |
-| 150 | 75.27 ± 4.46 | 68.46 ± 0.79 | 45.89 ± 2.05 | 29.74 ± 1.18 | 2.53× | 63.3% |
-
-<details>
-<summary>Throughput, queue wait, CPU, memory and scaling by worker count</summary>
-
-The table reports mean throughput, mean time from submission to task start, mean total CPU usage and peak memory across the three repeats. Docker samples the worker and runner containers together, so total CPU usage can exceed 100%. For the sequential runs, wait measures time until a task starts in the local execution order.
-
-| Tasks | Mode | Speedup | Efficiency | Tasks/s | Wait (s) | CPU | Peak MiB |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 9 | Sequential | 1.00× | — | 2.33 | 1.75 | 59.3% | 709.4 |
-| 9 | 1 worker | 0.95× | 95.5% | 2.23 | 1.75 | 47.7% | 328.7 |
-| 9 | 2 workers | 1.57× | 78.4% | 3.65 | 0.90 | 68.2% | 576.9 |
-| 9 | 4 workers | 2.22× | 55.5% | 5.18 | 0.34 | 108.5% | 1072.4 |
-| 30 | Sequential | 1.00× | — | 2.27 | 6.46 | 80.1% | 716.0 |
-| 30 | 1 worker | 0.97× | 97.2% | 2.21 | 6.50 | 75.5% | 329.0 |
-| 30 | 2 workers | 1.66× | 83.1% | 3.78 | 3.63 | 133.0% | 577.0 |
-| 30 | 4 workers | 2.03× | 50.8% | 4.62 | 2.37 | 204.8% | 1073.1 |
-| 150 | Sequential | 1.00× | — | 2.00 | 38.10 | 91.9% | 717.2 |
-| 150 | 1 worker | 1.10× | 110.0% | 2.19 | 33.66 | 88.2% | 329.9 |
-| 150 | 2 workers | 1.64× | 82.0% | 3.27 | 22.24 | 175.8% | 577.6 |
-| 150 | 4 workers | 2.53× | 63.3% | 5.05 | 13.54 | 340.7% | 1073.6 |
-
-The [scaling plot](results/distributed/scaling_comparison.png) compares runtime and speedup at each worker count. A one-worker efficiency above 100% means that the single worker finished faster on average than the sequential baseline.
-
-</details>
-
-The sequential and distributed Docker runs produced identical metrics and SHAP values for matching tasks. XGBoost scores differed between the Docker benchmark and the main analysis. RQ1–RQ3 use only the main analysis, and all speedups use the Docker sequential baseline.
-
-**Worker failure.** The [failure test](results/runs/failure_01/failure_report.json) added a three-second delay per task and stopped one of two workers mid-task. RabbitMQ redelivered one task. The surviving worker finished it approximately **4.25 seconds** after the stop. The run completed **30 of 30 tasks** with 30 unique task IDs in **95.50 seconds**. The recovery estimate mixes host and container timestamps.
-
-## Method overview
-
-1. Each task trains, evaluates and explains one model. Iteration *i* uses split seed 42 + *i* and stratifies by diabetes status.
-2. Each model fits median imputation and ANOVA selection of 50 features on the training set. Logistic Regression also standardises the features and uses `C=0.1`. Logistic Regression and Random Forest use balanced class weights. XGBoost uses `scale_pos_weight=6`.
-3. Each task saves test metrics, mean absolute SHAP values for the diabetic class on held-out samples and timings in a JSON file.
-4. The stability analysis aggregates the 50 splits, calculates selection frequencies and Jaccard similarities, and compares models using the paired splits.
-5. The biology analysis tests expression across all 180 samples and queries g:Profiler separately for the expression and SHAP gene lists. The evidence table joins selection frequencies, expression statistics and literature reviews by gene label.
-6. The benchmark schedules the same tasks sequentially and through RabbitMQ with 1, 2 and 4 workers. The smoke checks and worker-failure test run separately.
-
-## Repository structure
-
-```
-├── run_all.py                one-command runner for all stages
-├── app/                      Streamlit dashboard
-│   ├── Home.py, services.py, demo.py, ui.py
-│   └── pages/                AI Models, Biology, Distributed Systems,
-│                             Research Summary, Prediction Demo, Run Experiments
-├── src/                      shared core
-│   ├── config.py, preprocessing.py, models.py, evaluation.py
-│   ├── gene_labels.py, tasks.py, run_store.py, task_runner.py
-│   ├── explain.py            SHAP                          [AI]
-│   └── stability.py          selection frequency, Jaccard  [AI]
-├── experiments/
-│   ├── run_sequential.py     sequential baseline / 50-iteration run  [AI, DS]
-│   ├── analyze_stability.py  result tables and figures               [AI]
-│   ├── statistical_tests.py  confidence intervals, Wilcoxon, Friedman [RM]
-│   ├── benchmark.py, failure_test.py, compare_runs.py                [DS]
-├── distributed/              rabbit.py, worker.py, coordinator.py    [DS]
-├── biology/                  differential_expression.py, pathway_enrichment.py,
-│                             gene_evidence_table.py, gene_literature.csv  [CB]
-├── data/processed/           combined expression CSV and earlier datasets
-├── notebooks/                single-split exploration and model training
-├── results/                  generated outputs (see Outputs)
-├── Dockerfile, docker-compose.yml
-├── requirements.txt          host environment
-└── requirements-worker.txt   Docker image
-```
-
-## Requirements
-
-- Windows, macOS or Linux with Python 3.12 or newer
-- Docker Desktop (only for the distributed experiments)
-- Internet access (only for the pathway enrichment step)
-
-## Installation (Windows PowerShell)
-
-```powershell
-git clone https://github.com/davidhalim22/Distributed-System-for-AI-Based-Diabetes-Prediction.git
-cd Distributed-System-for-AI-Based-Diabetes-Prediction
-
-python -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # needed once per PowerShell window
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-The dependencies include JupyterLab. Run `jupyter lab` to explore the notebooks, or open them in VS Code.
-
-On macOS or Linux, activate with `source .venv/bin/activate`.
-
-## How to run
-
-Run the commands from the project root with the virtual environment active. [src/config.py](src/config.py) selects `merged_GSE41762_GSE76894.csv` and the default run `stability_merged_GSE41762_GSE76894`. Select that run in the dashboard to see the combined analysis.
-
-### One command per stage
-
-```powershell
-python run_all.py smoke                  # 3 iterations, 9 tasks
-python run_all.py ai                     # 50 iterations + stability analysis + statistical tests
-python run_all.py biology                # differential expression, pathways, evidence table
-python run_all.py distributed            # full Docker benchmark and worker-failure test
-python run_all.py all                    # all stages in order
-```
-
-| Option | Effect |
-|---|---|
-| `--run-id NAME` | Name of the main run (default `stability_merged_GSE41762_GSE76894`) |
-| `--iterations N` | Iterations of the main run (default 50) |
-| `--overwrite` | Run the main run again even if it exists |
-| `--quick` | Short benchmark (1 repeat each for 9 and 30 tasks). Omit this flag to reproduce the full benchmark. |
-| `--skip-pathway` | Skip the steps that need internet |
-| `--dry-run` | Print the commands without running them |
-
-The AI stage reuses an existing main run unless you pass `--overwrite`. Use a fresh `--run-id` for a separate analysis and pass the same ID to `biology`. Biology and distributed summary files use shared paths, so rerunning those stages replaces the previous summaries.
-
-### Individual commands
-
-These commands assume fresh run directories. If the main analysis already exists, skip the first command to reuse its tasks. The same applies to the `smoke_dist` coordinator command.
-
-```powershell
-# AI and Research Methodology
-python -m experiments.run_sequential --run-id stability_merged_GSE41762_GSE76894 --iterations 50 --tag analysis
-python -m experiments.analyze_stability --run-id stability_merged_GSE41762_GSE76894 --top-n 20 --threshold 0.5
-python -m experiments.statistical_tests --run-id stability_merged_GSE41762_GSE76894
-
-# Computational Biology
-python -m biology.differential_expression
-python -m biology.pathway_enrichment --source expression
-python -m biology.pathway_enrichment --source shap --run-id stability_merged_GSE41762_GSE76894
-python -m biology.gene_evidence_table --run-id stability_merged_GSE41762_GSE76894
-
-# Distributed Systems (Docker Desktop must be running)
-docker compose build
-docker compose up -d --scale worker=2 worker
-docker compose run --rm runner python -m distributed.coordinator --run-id smoke_dist --workers 2 --iterations 2 --tag analysis
-python -m experiments.benchmark
-python -m experiments.compare_runs
-python -m experiments.failure_test
-docker compose down
-```
-
-While the containers are running, open the [RabbitMQ dashboard](http://localhost:15672) with `guest` / `guest` for local development.
-
-## Dashboard app
-
-```powershell
-streamlit run app/Home.py
-```
-
-If `streamlit` is not recognised, use `python -m streamlit run app/Home.py`. The app opens at http://localhost:8501. It reads the configured dataset and saved results. If the task files are missing, run `python run_all.py ai` or use the Run Experiments page.
-
-| Page | Course | Content |
-|---|---|---|
-| Home | all | Dataset summary and a checklist of available results |
-| AI Models | AI, RM | Metrics with confidence intervals, gene frequency, Jaccard stability, statistical tests |
-| Biology | CB | Volcano plot, pathway tables, editable gene evidence table |
-| Distributed Systems | DS | Scaling and speedup, worker timeline, failure-test verdict, live RabbitMQ queue |
-| Research Summary | RM | Headline findings per research question, limitations, Markdown download |
-| Prediction Demo | AI | Explains single held-out samples with SHAP. It accepts no free-form input and is not a diagnostic tool |
-| Run Experiments | all | Starts the stages above from the browser with a live log |
-
-## Outputs
-
-| Location | Content | Course |
-|---|---|---|
-| `results/runs/<run_id>/tasks/*.json` | Metrics, SHAP importances and timings for each task | all |
-| `results/runs/<run_id>/run_summary.json` | Wall time, throughput, queue wait, re-deliveries | DS |
-| `results/stability/<run_id>/performance_summary.csv` | Mean ± std of each metric per model | AI |
-| `results/stability/<run_id>/selection_frequency.csv` | How often each gene is in the top 20 | AI |
-| `results/stability/<run_id>/jaccard_*.csv`, `*.png` | Between-model and across-iteration similarity | AI |
-| `results/stability/<run_id>/consistent_genes.csv` | Per-model frequencies and consistency flags | AI, CB |
-| `results/stability/<run_id>/consistency_thresholds.csv` | Counts and genes meeting 30%, 50% and 70% in every model | AI, CB |
-| `results/stability/<run_id>/confidence_intervals.csv`, `model_tests.csv` | Bootstrap CIs, Friedman and Wilcoxon tests | RM |
-| `results/biology/differential_expression.csv` | Fold change, p-value, FDR per gene | CB |
-| `results/biology/pathway_enrichment_*.csv`, `*_notes.txt` | g:Profiler results and submitted gene counts for expression and SHAP | CB |
-| `results/biology/gene_evidence_table.csv` | Top 30 genes by SHAP consistency with expression statistics, evidence levels and citations | CB |
-| `results/distributed/scaling_summary.csv`, `scaling_comparison.png` | Speedup, efficiency, CPU, memory | DS |
-| `results/runs/failure_01/failure_report.json` | Failure-test outcome | DS |
-
-The [literature review](biology/gene_literature.csv) stores the five editable fields by exact gene label. The master file includes 56 genes, covering the current 30 and 26 retained from earlier analyses. Saving from the Biology page updates this file and the displayed evidence table. Rebuilding the table joins these reviews to the selected run and the current expression results. New labels stay blank until reviewed. Use expression and stability data from the same dataset.
-
-## Distributed system design
-
-```
-Coordinator ──publish──▶ RabbitMQ task queue ──▶ Worker 1 ─┐
- (creates tasks)         (durable, persistent)   Worker 2 ─┼─▶ results/runs/<run_id>/tasks/*.json
-                                │                Worker N ─┘
-                                └─ failed tasks (3 attempts) ─▶ dead-letter queue
-```
-
-- Any worker can run any task. Each worker takes one task at a time (`prefetch_count = 1`).
-- A task is acknowledged only **after** its result is saved. If a worker dies first, RabbitMQ re-delivers the task to another worker (**at-least-once delivery**).
-- Results are written atomically under the task id, so a duplicate delivery cannot create a second result (**idempotent writes**). The system does not claim exactly-once processing.
-- The sequential baseline and the workers run the same `process_task` function in the same Docker image.
-- Queue wait = start time − publish time. The coordinator runs inside Docker, so these timestamps come from one clock. The recovery time of the failure test mixes host and container clocks and is approximate.
-
-## Reproducibility
-
-- The main run uses split seeds 42–91. [Model settings](src/models.py) fix the model seeds at 42. The [statistical analysis](experiments/statistical_tests.py) also uses seed 42 for bootstrap resampling.
-- The local virtual environment contains Python 3.12.6, scikit-learn 1.10.0, XGBoost 3.4.1, SHAP 0.54.1 and SciPy 1.18.1. The Docker image uses Python 3.12 and [separate dependencies](requirements-worker.txt). The run summaries do not record exact library versions.
-- The two smoke checks completed 9 of 9 sequential tasks and 6 of 6 distributed tasks. The main analysis completed 150 tasks in 77.33 seconds. These times are separate from the repeated Docker benchmark.
-- Use `python run_all.py all --dry-run` to inspect the commands. The smoke tests and benchmarks reuse fixed run names. The comparison script includes all saved runs tagged `benchmark`, so keep results from different datasets separate.
-- For the optional single-split notebooks, run `data_preprocessing.ipynb` before `model_training.ipynb` and `shap_analysis.ipynb`. They use dataset-specific split and model directories.
-
-## Limitations
-
-- Each test split contains eight diabetic samples. Correctly identifying one more diabetic sample raises recall by 12.5 percentage points. The 50 overlapping splits cannot provide independent replication.
-- The [GSE41762 study](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE41762) normalised discovery and replication samples separately. The two GEO studies also used different platforms and case definitions. [GSE41762](https://doi.org/10.1016/j.cmet.2012.10.009) allowed an HbA1c-based criterion, while [IMIDIA](https://doi.org/10.1007/s00125-017-4500-3) used clinical history, treatment and antibody status for organ donors.
-- Training and test sets draw from the pooled studies. Study and platform differences may affect model scores and expression results. The analysis has no held-out study or external validation cohort.
-- With 12,510 features and 180 samples, overfitting remains a risk even with training-only feature selection. SHAP and differential expression use the same sample pool, so agreement between them cannot independently validate a gene.
-- Benchmark timings depend on the host, container resources and workload. The failure test covered one interrupted worker and one redelivered task.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `streamlit` is not recognised | Use `python -m streamlit run app/Home.py`, or activate the virtual environment |
-| `pip` fails with `OSError ... No such file or directory` and a very long path | Use a short project path and a virtual environment. Check Windows long-path support if installation still fails. |
-| `Activate.ps1` cannot be loaded (scripts disabled) | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then activate again |
-| `Docker is not installed or not on PATH` / `not running` | Install Docker Desktop, start it, wait until the engine runs, then open a new PowerShell window |
-| `ModuleNotFoundError: src` | Run from the project root with `python -m ...` |
-| `Run '...' already exists` | Use a new `--run-id` or add `--overwrite` |
-| Pathway step fails | It needs internet access and `gprofiler-official`; the step is optional (`--skip-pathway`) |
-
-## Ethics
-
-- Predictions are never presented as medical diagnoses.
-- Failed and re-delivered tasks are recorded, and fault-tolerance claims are limited to what the failure test shows.
-
-## AI assistance and external code
-
-Parts of this code were written with AI assistance (Claude) and reviewed by the team. The AI-use declaration is submitted with the course reports. **TODO:** list which parts are the team's own work and which are adapted from external sources (AI course limit: at most 60 % external code).
-
-## References
-
-The numbered list covers the project methods, datasets and related studies. The [gene literature references](#gene-literature-references) below map individual genes to the papers cited in the CSVs.
-
-1. İ. Kırbaş and A. Çifci. [Leveraging SHAP for Interpretable Diabetes Prediction: A Study of Machine Learning Models on the Pima Indians Diabetes Dataset](https://doi.org/10.17694/bajece.1577929). *Balkan Journal of Electrical and Computer Engineering*, 13(2), 128–139, 2025.
-2. P. K. Mohanty, S. A. J. Francis, R. K. Barik, D. S. Roy and M. J. Saikia. [Leveraging Shapley Additive Explanations for Feature Selection in Ensemble Models for Diabetes Prediction](https://doi.org/10.3390/bioengineering11121215). *Bioengineering*, 11(12), 1215, 2024.
-3. X. Xuan, M. Sun, D. Hu and C. Lu. [Identification of mitochondria-related feature genes for predicting type 2 diabetes mellitus using machine learning methods](https://doi.org/10.3389/fendo.2025.1501159). *Frontiers in Endocrinology*, 16, 1501159, 2025.
-4. A. M. Elsherbini et al. [Decoding Diabetes Biomarkers and Related Molecular Mechanisms by Using Machine Learning, Text Mining, and Gene Expression Analysis](https://doi.org/10.3390/ijerph192113890). *International Journal of Environmental Research and Public Health*, 19(21), 13890, 2022.
-5. J. Fadista and J. Taneera. [Expression data from human pancreatic islets (GSE38642)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE38642). NCBI Gene Expression Omnibus, 2012. Earlier dataset.
-6. A. Rosengren, L. Groop and E. Renström. [Expression data from human pancreatic islets (GSE41762)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE41762). NCBI Gene Expression Omnibus, 2012. Part of the combined dataset.
-7. S. Khan, F. Mohsen and Z. Shah. [Genetic biomarkers and machine learning techniques for predicting diabetes: systematic review](https://doi.org/10.1007/s10462-024-11020-w). *Artificial Intelligence Review*, 58, 41, 2025. Published online in 2024.
-8. S. M. Lundberg and S.-I. Lee. [A Unified Approach to Interpreting Model Predictions](https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html). *Advances in Neural Information Processing Systems*, 30, 2017.
-9. C. Molnar. [Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/), 2nd ed. Leanpub, 2022.
-10. M. Solimena et al. [IMIDIA pancreatic islet expression data from organ donors (GSE76894)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE76894). NCBI Gene Expression Omnibus, 2017. Part of the combined dataset. [Study methods and findings](https://doi.org/10.1007/s00125-017-4500-3).
-
-### Gene literature references
-
-The [literature CSV](biology/gene_literature.csv) retains earlier reviews. This index covers the [30 genes in the current evidence table](results/biology/gene_evidence_table.csv). Each link identifies the paper by its topic. Reference 3 above also covers SLC2A2 and CHL1. For RSU1, the CSV links the cell-adhesion paper by DOI and cites the microparticle study by [PMID 27069554](https://pubmed.ncbi.nlm.nih.gov/27069554/).
-
-<details>
-<summary>Human pancreatic tissue, islets and beta cells</summary>
-
-| Gene or genes | Study | Source |
-|---|---|---|
-| SLC2A2, CHL1, TMEM37 | [IMIDIA organ-donor and surgical islets](https://doi.org/10.1007/s00125-017-4500-3) | Solimena et al. · *Diabetologia* · 2018 |
-| SLC2A2, HHATL, CHL1 | [Human islet gene expression and insulin secretion](https://doi.org/10.1172/JCI163612) | Bacos et al. · *J Clin Invest* · 2023 |
-| IAPP, MPP1, MGAT4A, IL1R1, ACRBP | [Islet Gene View, Supplementary Table 2](https://doi.org/10.26508/lsa.202201376) | Asplund et al. · *Life Sci Alliance* · 2022 |
-| IAPP | [Islet amyloid and beta-cell loss](https://doi.org/10.1016/j.ajpath.2011.02.036) | Jurgens et al. · *Am J Pathol* · 2011 |
-| ERO1B | [Human islet gene expression and hyperglycaemia](https://doi.org/10.2337/db17-0311) | Ottosson-Laakso et al. · *Diabetes* · 2017 |
-| All 30 (beta-cell comparison) | [Single-cell RNA analysis of human islets, Dataset EV7](https://doi.org/10.1038/s44318-026-00744-w) | Bandesh et al. · *EMBO J* · 2026 |
-| RIMKLA, RNF24, ADAMTS9, APCDD1L, KIRREL3 | [GSE41762 expression analysis and Figure 3 network](https://doi.org/10.2147/DMSO.S178894) | Li et al. · *Diabetes Metab Syndr Obes* · 2018 |
-| MGAT4A | [Islet glycosylation and glucose transport](https://doi.org/10.1038/nm.2414) | Ohtsubo et al. · *Nat Med* · 2011 |
-| STX11 | [Chromatin accessibility in human islets](https://doi.org/10.1038/s41598-019-44076-8) | Bysani et al. · *Sci Rep* · 2019 |
-| ENTPD3 | [NTPDase3 in human beta cells](https://doi.org/10.1016/j.cmet.2018.10.007) | Saunders et al. · *Cell Metab* · 2019 |
-| IL1R1 | [IL-1 receptor expression in T2D islets](https://doi.org/10.1038/s41467-025-61883-y) | Liu et al. · *Nat Commun* · 2025 |
-| ACP6 | [Genetic regulation of islet expression, Table 4](https://doi.org/10.1016/j.molmet.2019.03.004) | Khamis et al. · *Mol Metab* · 2019 |
-| KIRREL3 | [Human islet cell and nuclear RNA markers](https://doi.org/10.1038/s41598-025-21595-1) | Engström et al. · *Sci Rep* · 2025 |
-| FAS | [Fas expression in human beta cells](https://doi.org/10.2337/diabetes.50.8.1683) | Maedler et al. · *Diabetes* · 2001 |
-| TSPAN1 | [Single-cell expression in diabetic beta cells](https://doi.org/10.1016/j.molmet.2020.101057) | Avrahami et al. · *Mol Metab* · 2020 |
-| TSPAN1 | [Human islet cell gene expression and exocytosis](https://doi.org/10.1016/j.cmet.2020.04.005) | Camunas-Soler et al. · *Cell Metab* · 2020 |
-| STXBP1 | [Islet exocytosis genes and insulin secretion](https://doi.org/10.1016/j.mce.2012.08.009) | Andersson et al. · *Mol Cell Endocrinol* · 2012 |
-| ERO1B | [Islet responses to glucose](https://doi.org/10.1007/s00125-024-06214-4) | Grenko et al. · *Diabetologia* · 2024 |
-
-</details>
-
-<details>
-<summary>Genetic associations, other tissues and animal models</summary>
-
-| Gene or genes | Study | Source |
-|---|---|---|
-| C15orf59 | [GUARDIAN study of glucose homeostasis, Table 2](https://doi.org/10.2337/db14-0732) | Palmer et al. · *Diabetes* · 2015 |
-| ZDHHC9 | [SMURF2 palmitoylation and lipid synthesis](https://doi.org/10.1016/j.clnves.2025.100015) | Dai et al. · *Cell Investigation* · 2025 |
-| RIMKLA | [Hepatic RIMKLA and glucose metabolism](https://doi.org/10.1038/s41392-024-01914-0) | Yan et al. · *Signal Transduct Target Ther* · 2024 |
-| CHL1 | [CHL1 and insulin secretion in beta cells](https://doi.org/10.1016/j.bbrc.2020.03.040) | Jiang et al. · *Biochem Biophys Res Commun* · 2020 |
-| ERO1B | [Proinsulin folding and ERO1-beta](https://doi.org/10.1083/jcb.200911086) | Zito et al. · *J Cell Biol* · 2010 |
-| ENTPD3 | [NTPDase3 and extracellular nucleotide metabolism](https://doi.org/10.1152/ajpendo.00328.2013) | Syed et al. · *Am J Physiol Endocrinol Metab* · 2013 |
-| ADAMTS9 | [ADAMTS9 and insulin sensitivity in muscle](https://doi.org/10.2337/db18-0418) | Graae et al. · *Diabetes* · 2019 |
-| FTCD | [Plasma proteins and subsequent T2D risk](https://doi.org/10.2337/db22-0628) | Cronjé et al. · *Diabetes* · 2023 |
-| SCAPER | [SCAPER and primary cilia](https://doi.org/10.1038/s41431-019-0347-z) | Wormser et al. · *Eur J Hum Genet* · 2019 |
-| SCAPER | [Genetic risk modelling, Table 9](https://doi.org/10.5808/GI.2019.17.4.e47) | Park et al. · *Genomics Inform* · 2019 |
-| PPP1R21 | [Insulin-responsive protein interactions in muscle, Table 2](https://doi.org/10.1021/acsomega.2c04473) | Alghanem et al. · *ACS Omega* · 2022 |
-| GCGR | [Glucagon signalling in mouse beta cells](https://doi.org/10.1016/j.molmet.2024.101947) | Suba et al. · *Mol Metab* · 2024 |
-| RSU1 | [Plasma microparticle proteins, Table 2B](https://pubmed.ncbi.nlm.nih.gov/27069554/) | Xu et al. · *Am J Transl Res* · 2016 |
-| ABCB6 | [Muscle-cell response to nicotinamide mononucleotide](https://doi.org/10.3390/ijms25052594) | Popescu et al. · *Int J Mol Sci* · 2024 |
-
-</details>
-
-<details>
-<summary>Protein and cell function</summary>
-
-| Gene or genes | Study | Source |
-|---|---|---|
-| HHATL | [GUP1 and Hedgehog modification](https://doi.org/10.1111/j.1742-4658.2007.06202.x) | Abe et al. · *FEBS J* · 2008 |
-| C15orf59 | [InSyn1 at inhibitory synapses](https://doi.org/10.7554/eLife.50712) | Uezu et al. · *eLife* · 2019 |
-| MPP1 | [MPP1 and membrane organisation](https://doi.org/10.1016/j.bbamem.2017.08.021) | Biernatowska et al. · *Biochim Biophys Acta Biomembr* · 2017 |
-| RNF24 | [RNF24 and TRPC channel retention](https://doi.org/10.1016/j.ceca.2007.07.009) | Lussier et al. · *Cell Calcium* · 2008 |
-| STX11 | [Syntaxin 11 and granule fusion](https://doi.org/10.1002/eji.201344011) | Halimani et al. · *Eur J Immunol* · 2014 |
-| APCDD1L | [APCDD1 structure and comparison with APCDD1L](https://doi.org/10.1073/pnas.2217096120) | Hsieh et al. · *Proc Natl Acad Sci USA* · 2023 |
-| FTCD | [Human FTCD enzyme](https://doi.org/10.1159/000015483) | Solans et al. · *Cytogenet Cell Genet* · 2000 |
-| ACP6 | [ACP6 structure and activity](https://doi.org/10.1007/s13238-013-3031-z) | Li et al. · *Protein Cell* · 2013 |
-| KIRREL3 | [Kirrel3 and synapse formation](https://doi.org/10.7554/eLife.09395) | Martin et al. · *eLife* · 2015 |
-| PPP1R21 | [PPP1R21 and endocytosis](https://doi.org/10.1002/humu.23694) | Rehman et al. · *Hum Mutat* · 2019 |
-| FBXO17 | [FBXO17 and protein degradation](https://doi.org/10.1074/jbc.M116.771667) | Suber et al. · *J Biol Chem* · 2017 |
-| RSU1 | [RSU1 and cell adhesion](https://doi.org/10.1007/s12079-013-0207-5) | Gonzalez-Nieves et al. · *J Cell Commun Signal* · 2013 |
-| ACRBP | [Acrosin-binding protein in mice](https://doi.org/10.1073/pnas.1522333113) | Kanemori et al. · *Proc Natl Acad Sci USA* · 2016 |
-| ABCB6 | [ABCB6 and the Langereis blood group](https://doi.org/10.1038/ng.1069) | Helias et al. · *Nat Genet* · 2012 |
-
-</details>
+---
