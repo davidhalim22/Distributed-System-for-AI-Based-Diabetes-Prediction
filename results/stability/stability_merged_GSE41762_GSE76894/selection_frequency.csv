@@ -1,0 +1,370 @@
+gene,times_selected,frequency,model
+SLC2A2,50,1.0,Logistic Regression
+CHL1,49,0.98,Logistic Regression
+IAPP,49,0.98,Logistic Regression
+HHATL,47,0.94,Logistic Regression
+ERO1B,44,0.88,Logistic Regression
+RIMKLA,27,0.54,Logistic Regression
+C15orf59,26,0.52,Logistic Regression
+MGAT4A,25,0.5,Logistic Regression
+ADAMTS9,24,0.48,Logistic Regression
+MPP1,24,0.48,Logistic Regression
+KIRREL3,23,0.46,Logistic Regression
+GCGR,22,0.44,Logistic Regression
+SCAPER,22,0.44,Logistic Regression
+STXBP5L,22,0.44,Logistic Regression
+ZDHHC9,22,0.44,Logistic Regression
+RNF24,21,0.42,Logistic Regression
+ENTPD3,20,0.4,Logistic Regression
+STX11,20,0.4,Logistic Regression
+APCDD1L,19,0.38,Logistic Regression
+ROBO2,17,0.34,Logistic Regression
+TMEM37,16,0.32,Logistic Regression
+FTCD,14,0.28,Logistic Regression
+FFAR1,12,0.24,Logistic Regression
+RIMBP2,12,0.24,Logistic Regression
+UCHL1,12,0.24,Logistic Regression
+ACP6,11,0.22,Logistic Regression
+IL1R1,11,0.22,Logistic Regression
+FAS,10,0.2,Logistic Regression
+HCN4,10,0.2,Logistic Regression
+TMEM63C,10,0.2,Logistic Regression
+PPP1R21,9,0.18,Logistic Regression
+RSU1,9,0.18,Logistic Regression
+TSPAN1,9,0.18,Logistic Regression
+FBXO17,8,0.16,Logistic Regression
+NPC1L1,8,0.16,Logistic Regression
+PCSK1,8,0.16,Logistic Regression
+STX1A,8,0.16,Logistic Regression
+SVOP,8,0.16,Logistic Regression
+TMEM108,8,0.16,Logistic Regression
+B3GALNT1,7,0.14,Logistic Regression
+C1orf127,7,0.14,Logistic Regression
+RABEP1,7,0.14,Logistic Regression
+STXBP1,7,0.14,Logistic Regression
+ACRBP,6,0.12,Logistic Regression
+CD200,6,0.12,Logistic Regression
+FAM105A,6,0.12,Logistic Regression
+SYT13,6,0.12,Logistic Regression
+A1CF,5,0.1,Logistic Regression
+ABCB6,5,0.1,Logistic Regression
+ALDOC,5,0.1,Logistic Regression
+ATP2A3,5,0.1,Logistic Regression
+CRELD1,5,0.1,Logistic Regression
+PLEKHA6,5,0.1,Logistic Regression
+ABCC8,4,0.08,Logistic Regression
+AHDC1,4,0.08,Logistic Regression
+DNAI1,4,0.08,Logistic Regression
+HS6ST3,4,0.08,Logistic Regression
+KLHL41,4,0.08,Logistic Regression
+PPM1E,4,0.08,Logistic Regression
+PPP1R1A,4,0.08,Logistic Regression
+SYP,4,0.08,Logistic Regression
+TAGLN3,4,0.08,Logistic Regression
+TRPM3,4,0.08,Logistic Regression
+VAT1L,4,0.08,Logistic Regression
+ASCL2,3,0.06,Logistic Regression
+C22orf42,3,0.06,Logistic Regression
+CD9,3,0.06,Logistic Regression
+CELF3,3,0.06,Logistic Regression
+CUL7,3,0.06,Logistic Regression
+FOXA1,3,0.06,Logistic Regression
+SLC30A8,3,0.06,Logistic Regression
+TPBG,3,0.06,Logistic Regression
+WDR17,3,0.06,Logistic Regression
+ZNF136,3,0.06,Logistic Regression
+ZNF586,3,0.06,Logistic Regression
+ACADSB,2,0.04,Logistic Regression
+C14orf37,2,0.04,Logistic Regression
+CLMP,2,0.04,Logistic Regression
+CPE,2,0.04,Logistic Regression
+DNAJC18,2,0.04,Logistic Regression
+EIF3J-AS1,2,0.04,Logistic Regression
+LAMC2,2,0.04,Logistic Regression
+MARK1,2,0.04,Logistic Regression
+PCK1,2,0.04,Logistic Regression
+SEMA5A,2,0.04,Logistic Regression
+STK17B,2,0.04,Logistic Regression
+SV2A,2,0.04,Logistic Regression
+ABCF3,1,0.02,Logistic Regression
+ACVR1C,1,0.02,Logistic Regression
+ANXA6,1,0.02,Logistic Regression
+ARAP1,1,0.02,Logistic Regression
+BMP5,1,0.02,Logistic Regression
+BTG2,1,0.02,Logistic Regression
+CASR,1,0.02,Logistic Regression
+CLDN1,1,0.02,Logistic Regression
+DCBLD1,1,0.02,Logistic Regression
+ETFDH,1,0.02,Logistic Regression
+FFAR4,1,0.02,Logistic Regression
+FRY,1,0.02,Logistic Regression
+GCK,1,0.02,Logistic Regression
+GDPGP1,1,0.02,Logistic Regression
+GPM6A,1,0.02,Logistic Regression
+GRIA4,1,0.02,Logistic Regression
+HADH,1,0.02,Logistic Regression
+HMGCLL1,1,0.02,Logistic Regression
+IFNGR1,1,0.02,Logistic Regression
+KIAA2022,1,0.02,Logistic Regression
+LMO1,1,0.02,Logistic Regression
+LPCAT2,1,0.02,Logistic Regression
+LRRC75A,1,0.02,Logistic Regression
+MAP4K2,1,0.02,Logistic Regression
+ME1,1,0.02,Logistic Regression
+NRSN2,1,0.02,Logistic Regression
+NUCB2,1,0.02,Logistic Regression
+PTPN14,1,0.02,Logistic Regression
+PTPN3,1,0.02,Logistic Regression
+PTPRN,1,0.02,Logistic Regression
+RASD1,1,0.02,Logistic Regression
+RGS9,1,0.02,Logistic Regression
+RPS6KA6,1,0.02,Logistic Regression
+RUNDC3A,1,0.02,Logistic Regression
+RXRG,1,0.02,Logistic Regression
+SEZ6L,1,0.02,Logistic Regression
+SIDT1,1,0.02,Logistic Regression
+SLC29A1,1,0.02,Logistic Regression
+SLFN5,1,0.02,Logistic Regression
+SNORD114-3,1,0.02,Logistic Regression
+STEAP4,1,0.02,Logistic Regression
+STK33,1,0.02,Logistic Regression
+SUSD4,1,0.02,Logistic Regression
+TFCP2L1,1,0.02,Logistic Regression
+TMEM175,1,0.02,Logistic Regression
+TOM1L2,1,0.02,Logistic Regression
+UBAP2L,1,0.02,Logistic Regression
+VAMP4,1,0.02,Logistic Regression
+WSCD2,1,0.02,Logistic Regression
+YBX3,1,0.02,Logistic Regression
+ZNF132,1,0.02,Logistic Regression
+CHL1,50,1.0,Random Forest
+ERO1B,50,1.0,Random Forest
+HHATL,50,1.0,Random Forest
+IAPP,50,1.0,Random Forest
+SLC2A2,50,1.0,Random Forest
+C15orf59,47,0.94,Random Forest
+ZDHHC9,39,0.78,Random Forest
+MPP1,33,0.66,Random Forest
+RNF24,26,0.52,Random Forest
+RIMKLA,25,0.5,Random Forest
+SCAPER,24,0.48,Random Forest
+MGAT4A,21,0.42,Random Forest
+VAT1L,21,0.42,Random Forest
+STX11,20,0.4,Random Forest
+APCDD1L,18,0.36,Random Forest
+ENTPD3,17,0.34,Random Forest
+PTPRN,17,0.34,Random Forest
+ADAMTS9,16,0.32,Random Forest
+GPD1,16,0.32,Random Forest
+TAGLN3,16,0.32,Random Forest
+FFAR4,15,0.3,Random Forest
+FTCD,13,0.26,Random Forest
+TMEM37,13,0.26,Random Forest
+ASCL2,12,0.24,Random Forest
+IL1R1,12,0.24,Random Forest
+RUNDC3A,12,0.24,Random Forest
+ABCC8,11,0.22,Random Forest
+ACP6,11,0.22,Random Forest
+KIRREL3,11,0.22,Random Forest
+FAM105A,10,0.2,Random Forest
+FBXO17,10,0.2,Random Forest
+GCGR,10,0.2,Random Forest
+PPP1R21,10,0.2,Random Forest
+RSU1,10,0.2,Random Forest
+TSPAN1,9,0.18,Random Forest
+GRIA4,8,0.16,Random Forest
+PCSK1,8,0.16,Random Forest
+ACRBP,7,0.14,Random Forest
+FAS,7,0.14,Random Forest
+TGIF1,7,0.14,Random Forest
+TOM1L2,7,0.14,Random Forest
+ACADSB,6,0.12,Random Forest
+ANXA6,6,0.12,Random Forest
+SCGN,6,0.12,Random Forest
+STXBP1,6,0.12,Random Forest
+SYP,6,0.12,Random Forest
+ABCB6,5,0.1,Random Forest
+MARK1,5,0.1,Random Forest
+RABEP1,5,0.1,Random Forest
+TPBG,5,0.1,Random Forest
+ALDOC,4,0.08,Random Forest
+DNAJC18,4,0.08,Random Forest
+EIF3J-AS1,4,0.08,Random Forest
+NSG1,4,0.08,Random Forest
+PCK1,4,0.08,Random Forest
+PLEKHA6,4,0.08,Random Forest
+TMEM63C,4,0.08,Random Forest
+TUBA3FP,4,0.08,Random Forest
+YBX3,4,0.08,Random Forest
+AHDC1,3,0.06,Random Forest
+B3GALNT1,3,0.06,Random Forest
+BTG2,3,0.06,Random Forest
+CLDN1,3,0.06,Random Forest
+CUL7,3,0.06,Random Forest
+DCBLD1,3,0.06,Random Forest
+HCN4,3,0.06,Random Forest
+HS6ST3,3,0.06,Random Forest
+PPM1E,3,0.06,Random Forest
+PPP1R1A,3,0.06,Random Forest
+STK17B,3,0.06,Random Forest
+ZNF586,3,0.06,Random Forest
+CACNA2D2,2,0.04,Random Forest
+CRTAC1,2,0.04,Random Forest
+ETFDH,2,0.04,Random Forest
+GNG7,2,0.04,Random Forest
+HMGCLL1,2,0.04,Random Forest
+KLHL41,2,0.04,Random Forest
+NRSN2,2,0.04,Random Forest
+PFKFB2,2,0.04,Random Forest
+RASGRF1,2,0.04,Random Forest
+RIMBP2,2,0.04,Random Forest
+SEMA5A,2,0.04,Random Forest
+STX1A,2,0.04,Random Forest
+ZNF136,2,0.04,Random Forest
+A1CF,1,0.02,Random Forest
+ABCF3,1,0.02,Random Forest
+ACTL6B,1,0.02,Random Forest
+ARAP1,1,0.02,Random Forest
+ATP2A3,1,0.02,Random Forest
+C1orf127,1,0.02,Random Forest
+CD9,1,0.02,Random Forest
+CLMP,1,0.02,Random Forest
+DNAI1,1,0.02,Random Forest
+FFAR1,1,0.02,Random Forest
+FRY,1,0.02,Random Forest
+HAP1,1,0.02,Random Forest
+IFNGR1,1,0.02,Random Forest
+LAMC2,1,0.02,Random Forest
+LMO1,1,0.02,Random Forest
+LPCAT2,1,0.02,Random Forest
+LRRC75A,1,0.02,Random Forest
+ME1,1,0.02,Random Forest
+NR0B1,1,0.02,Random Forest
+RASD1,1,0.02,Random Forest
+RPS6KA6,1,0.02,Random Forest
+SIDT1,1,0.02,Random Forest
+SLC29A1,1,0.02,Random Forest
+SLFN5,1,0.02,Random Forest
+SNORD114-3,1,0.02,Random Forest
+STEAP4,1,0.02,Random Forest
+STXBP5L,1,0.02,Random Forest
+TFCP2L1,1,0.02,Random Forest
+TMOD1,1,0.02,Random Forest
+UBAP2L,1,0.02,Random Forest
+UCHL1,1,0.02,Random Forest
+VAMP4,1,0.02,Random Forest
+ZNF132,1,0.02,Random Forest
+ERO1B,50,1.0,XGBoost
+HHATL,50,1.0,XGBoost
+IAPP,50,1.0,XGBoost
+SLC2A2,50,1.0,XGBoost
+C15orf59,45,0.9,XGBoost
+CHL1,45,0.9,XGBoost
+ZDHHC9,38,0.76,XGBoost
+RNF24,28,0.56,XGBoost
+MGAT4A,22,0.44,XGBoost
+MPP1,22,0.44,XGBoost
+RIMKLA,22,0.44,XGBoost
+ADAMTS9,21,0.42,XGBoost
+STX11,20,0.4,XGBoost
+ENTPD3,19,0.38,XGBoost
+GPD1,19,0.38,XGBoost
+APCDD1L,13,0.26,XGBoost
+FTCD,13,0.26,XGBoost
+IL1R1,12,0.24,XGBoost
+SCAPER,12,0.24,XGBoost
+TAGLN3,12,0.24,XGBoost
+ACP6,11,0.22,XGBoost
+RUNDC3A,11,0.22,XGBoost
+TMEM37,11,0.22,XGBoost
+ALDOC,10,0.2,XGBoost
+FAS,10,0.2,XGBoost
+KIRREL3,10,0.2,XGBoost
+FBXO17,9,0.18,XGBoost
+PPP1R21,9,0.18,XGBoost
+STXBP1,9,0.18,XGBoost
+ABCC8,8,0.16,XGBoost
+ANXA6,7,0.14,XGBoost
+GCGR,7,0.14,XGBoost
+PTPRN,7,0.14,XGBoost
+TSPAN1,7,0.14,XGBoost
+VAT1L,7,0.14,XGBoost
+ACADSB,6,0.12,XGBoost
+FFAR4,6,0.12,XGBoost
+GRIA4,6,0.12,XGBoost
+ABCB6,5,0.1,XGBoost
+ACRBP,5,0.1,XGBoost
+NR0B1,5,0.1,XGBoost
+PLEKHA6,5,0.1,XGBoost
+RSU1,5,0.1,XGBoost
+TPBG,5,0.1,XGBoost
+TUBA3FP,5,0.1,XGBoost
+A1CF,4,0.08,XGBoost
+AHDC1,4,0.08,XGBoost
+B3GALNT1,4,0.08,XGBoost
+CD9,4,0.08,XGBoost
+CUL7,4,0.08,XGBoost
+HCN4,4,0.08,XGBoost
+RABEP1,4,0.08,XGBoost
+TMEM63C,4,0.08,XGBoost
+TOM1L2,4,0.08,XGBoost
+YBX3,4,0.08,XGBoost
+ASCL2,3,0.06,XGBoost
+BTG2,3,0.06,XGBoost
+EIF3J-AS1,3,0.06,XGBoost
+HS6ST3,3,0.06,XGBoost
+PCK1,3,0.06,XGBoost
+PPP1R1A,3,0.06,XGBoost
+RIMBP2,3,0.06,XGBoost
+STK17B,3,0.06,XGBoost
+ZNF136,3,0.06,XGBoost
+ZNF586,3,0.06,XGBoost
+CACNA2D2,2,0.04,XGBoost
+CLDN1,2,0.04,XGBoost
+DCBLD1,2,0.04,XGBoost
+DNAJC18,2,0.04,XGBoost
+ETFDH,2,0.04,XGBoost
+FAM105A,2,0.04,XGBoost
+GNG7,2,0.04,XGBoost
+MARK1,2,0.04,XGBoost
+NRSN2,2,0.04,XGBoost
+RASGRF1,2,0.04,XGBoost
+SEMA5A,2,0.04,XGBoost
+TGIF1,2,0.04,XGBoost
+TMEM175,2,0.04,XGBoost
+ABCF3,1,0.02,XGBoost
+ADGRL1,1,0.02,XGBoost
+ARAP1,1,0.02,XGBoost
+ATP2A3,1,0.02,XGBoost
+C14orf37,1,0.02,XGBoost
+C1orf127,1,0.02,XGBoost
+CLMP,1,0.02,XGBoost
+CRTAC1,1,0.02,XGBoost
+FRY,1,0.02,XGBoost
+GDPGP1,1,0.02,XGBoost
+HAP1,1,0.02,XGBoost
+HMGCLL1,1,0.02,XGBoost
+IFNGR1,1,0.02,XGBoost
+ITGB8,1,0.02,XGBoost
+KLHL41,1,0.02,XGBoost
+LAMC2,1,0.02,XGBoost
+LIN7B,1,0.02,XGBoost
+LPCAT2,1,0.02,XGBoost
+LRRC75A,1,0.02,XGBoost
+NPC1L1,1,0.02,XGBoost
+NSG1,1,0.02,XGBoost
+PFKFB2,1,0.02,XGBoost
+PPM1E,1,0.02,XGBoost
+PRR18,1,0.02,XGBoost
+RPS6KA6,1,0.02,XGBoost
+SCGN,1,0.02,XGBoost
+SLC29A1,1,0.02,XGBoost
+SNORD114-3,1,0.02,XGBoost
+SPAG6,1,0.02,XGBoost
+STEAP4,1,0.02,XGBoost
+STX1A,1,0.02,XGBoost
+TFCP2L1,1,0.02,XGBoost
+TMOD1,1,0.02,XGBoost
+UBAP2L,1,0.02,XGBoost
+UCHL1,1,0.02,XGBoost
+ZNF132,1,0.02,XGBoost

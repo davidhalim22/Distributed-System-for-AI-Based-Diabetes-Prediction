@@ -1,0 +1,18 @@
+{
+  "run_id": "stability_merged_GSE41762_GSE76894",
+  "mode": "sequential",
+  "tag": "analysis",
+  "workers": 1,
+  "planned_tasks": 150,
+  "completed_tasks": 150,
+  "completion_rate": 1.0,
+  "wall_time_seconds": 77.33184552192688,
+  "throughput_tasks_per_second": 1.9396924900423926,
+  "mean_task_seconds": 0.5125921122233073,
+  "mean_queue_wait_seconds": 38.16127260367075,
+  "max_queue_wait_seconds": 76.81884789466858,
+  "redelivered_tasks": 0,
+  "tasks_per_worker": {
+    "sequential": 150
+  }
+}

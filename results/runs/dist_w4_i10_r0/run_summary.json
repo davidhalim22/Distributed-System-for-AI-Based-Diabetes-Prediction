@@ -6,18 +6,18 @@
   "planned_tasks": 30,
   "completed_tasks": 30,
   "completion_rate": 1.0,
-  "wall_time_seconds": 6.336256504058838,
-  "throughput_tasks_per_second": 4.734656808919083,
-  "mean_task_seconds": 0.7825049559275309,
-  "mean_queue_wait_seconds": 2.3540998538335165,
-  "max_queue_wait_seconds": 5.597096681594849,
+  "wall_time_seconds": 6.5036256313323975,
+  "throughput_tasks_per_second": 4.612811637783939,
+  "mean_task_seconds": 0.7960559288660686,
+  "mean_queue_wait_seconds": 2.326072915395101,
+  "max_queue_wait_seconds": 5.551501274108887,
   "redelivered_tasks": 0,
   "tasks_per_worker": {
-    "954a2933de60": 7,
-    "2710f943a1ef": 8,
-    "2b4f070ce584": 8,
-    "904878935afe": 7
+    "2f7859afe147": 7,
+    "defbc5469b9d": 8,
+    "541c731bbbbf": 8,
+    "4ddf222eb478": 7
   },
-  "mean_total_cpu_percent": 260.15250000000003,
-  "peak_total_memory_mib": 979.72
+  "mean_total_cpu_percent": 190.934,
+  "peak_total_memory_mib": 1073.04
 }

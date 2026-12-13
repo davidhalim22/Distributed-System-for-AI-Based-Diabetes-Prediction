@@ -6,14 +6,14 @@
   "planned_tasks": 30,
   "completed_tasks": 30,
   "completion_rate": 1.0,
-  "wall_time_seconds": 96.93113279342651,
-  "throughput_tasks_per_second": 0.30949808524299516,
-  "mean_task_seconds": 0.4367678244908651,
-  "mean_queue_wait_seconds": 46.58569734096527,
-  "max_queue_wait_seconds": 96.45084619522095,
+  "wall_time_seconds": 95.4950041770935,
+  "throughput_tasks_per_second": 0.3141525596916633,
+  "mean_task_seconds": 0.3905884106953939,
+  "mean_queue_wait_seconds": 46.097033317883806,
+  "max_queue_wait_seconds": 95.07705664634705,
   "redelivered_tasks": 1,
   "tasks_per_worker": {
-    "a08df560a5bf": 28,
-    "84cc66b98259": 2
+    "73da9869aec7": 28,
+    "01103edc6369": 2
   }
 }

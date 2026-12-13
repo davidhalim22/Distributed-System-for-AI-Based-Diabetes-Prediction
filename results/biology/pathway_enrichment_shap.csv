@@ -1,0 +1,4 @@
+source,native,name,p_value,significant,description,term_size,query_size,intersection_size,effective_domain_size,precision,recall,query,parents
+KEGG,KEGG:04950,Maturity onset diabetes of the young,0.0011080809674120678,True,Maturity onset diabetes of the young,18,5,2,12034,0.4,0.1111111111111111,query_1,['KEGG:00000']
+REAC,REAC:R-HSA-210745,Regulation of gene expression in beta cells,0.0024987177279597312,True,Regulation of gene expression in beta cells,14,5,2,12034,0.4,0.14285714285714285,query_1,['REAC:R-HSA-186712']
+REAC,REAC:R-HSA-186712,Regulation of beta-cell development,0.00961708984093422,True,Regulation of beta-cell development,27,5,2,12034,0.4,0.07407407407407407,query_1,['REAC:R-HSA-1266738']

@@ -6,15 +6,15 @@
   "planned_tasks": 30,
   "completed_tasks": 30,
   "completion_rate": 1.0,
-  "wall_time_seconds": 13.53948974609375,
-  "throughput_tasks_per_second": 2.2157408116989963,
-  "mean_task_seconds": 0.4287206808725993,
-  "mean_queue_wait_seconds": 6.6303493022918705,
-  "max_queue_wait_seconds": 13.193375587463379,
+  "wall_time_seconds": 13.044395208358765,
+  "throughput_tasks_per_second": 2.299838322958522,
+  "mean_task_seconds": 0.41211025714874266,
+  "mean_queue_wait_seconds": 6.45124618212382,
+  "max_queue_wait_seconds": 12.717263460159302,
   "redelivered_tasks": 0,
   "tasks_per_worker": {
     "sequential": 30
   },
-  "mean_total_cpu_percent": 76.247,
-  "peak_total_memory_mib": 766.4999999999999
+  "mean_total_cpu_percent": 78.42222222222222,
+  "peak_total_memory_mib": 716.0
 }

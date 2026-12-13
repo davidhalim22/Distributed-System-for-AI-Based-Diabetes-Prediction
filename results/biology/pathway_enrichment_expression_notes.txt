@@ -1,3 +1,2 @@
-Dataset: GSE38642 (earlier analysis)
-Selection: EXPLORATORY: top 100 genes by p-value, not significant after FDR correction
-Query genes: 100
+Selection: genes with FDR < 0.05
+Query genes: 665
