@@ -795,13 +795,3 @@ The exact output folders for the main model analysis depend on the selected `run
 5. M. Solimena et al., [GSE76894 - IMIDIA pancreatic-islet expression data from organ donors](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE76894), NCBI Gene Expression Omnibus.
 6. S. M. Lundberg and S.-I. Lee, [A Unified Approach to Interpreting Model Predictions](https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html), *Advances in Neural Information Processing Systems*, 2017.
 7. Additional gene-level literature references are maintained in [`biology/gene_literature.csv`](biology/gene_literature.csv).
-
----
-
-## AI Assistance and External Code
-
-Parts of this project were developed with AI assistance (Claude) and reviewed by the team. The AI-use declaration is submitted separately with the course reports.
-
-The final course submission should identify which parts were developed by the team and which parts were adapted from external sources.
-
----
